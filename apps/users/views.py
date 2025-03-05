@@ -4,9 +4,9 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User
 
 # ==============================
-# 🌍 VUES GÉNÉRALES
+# 🌍 VUES GÉNÉRALES  
 # ==============================
-
+#cc
 # Vue pour la page d'accueil
 def home(request):
     return render(request, 'gym_management/home.html')
