@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau de Bord Coach{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Espace Coach</h1>
+    <p>Bienvenue sur votre espace dédié.</p>
+
+    <div class="dashboard-options">
+        <a href="{% url 'profile' %}">Mon Profil</a> |
+        <a href="{% url 'logout' %}">Se Déconnecter</a>
+    </div>
+</div>
+{% endblock %}
