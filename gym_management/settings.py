@@ -65,8 +65,15 @@ WSGI_APPLICATION = 'gym_management.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'gym_management',  # Nom de ta base de données
+        'USER': 'root',            # Par défaut, l'utilisateur MySQL sous XAMPP est 'root'
+        'PASSWORD': '',            # Par défaut, il n'y a pas de mot de passe
+        'HOST': '127.0.0.1',       # Localhost
+        'PORT': '3306',            # Port MySQL par défaut
+        'OPTIONS': {
+            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"
+        }
     }
 }
 
@@ -113,4 +120,3 @@ STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-AUTH_USER_MODEL = 'users.CustomUser'
