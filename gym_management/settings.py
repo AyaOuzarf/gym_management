@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+import pymysql
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -69,7 +70,7 @@ DATABASES = {
         'NAME': 'gym_management',  # Nom de ta base de données
         'USER': 'root',            # Par défaut, l'utilisateur MySQL sous XAMPP est 'root'
         'PASSWORD': '',            # Par défaut, il n'y a pas de mot de passe
-        'HOST': '127.0.0.1',       # Localhost
+        'HOST': 'Localhost',       # Localhost
         'PORT': '3306',            # Port MySQL par défaut
         'OPTIONS': {
             'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"
