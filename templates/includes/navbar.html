@@ -1,11 +1,29 @@
-<nav>
-    <ul>
-        <li><a href="{% url 'home' %}">Accueil</a></li>
-        <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
-        <li><a href="{% url 'contact' %}">Contact</a></li>
-       
-            <li><a href="{% url 'login' %}">Connexion</a></li>
-            <li><a href="{% url 'register' %}">Inscription</a></li>
-        
-    </ul>
-</nav>
+
+
+<header class="header-area header-sticky">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <nav class="main-nav">
+                    <!-- ***** Logo Start ***** -->
+                    <a href="{% url 'home' %}" class="logo">Gym<em> BOUNOUAIL</em></a>
+                    <!-- ***** Logo End ***** -->
+                    <!-- ***** Menu Start ***** -->
+                    <ul class="nav">
+                        <li class="scroll-to-section"><a href="{% url 'home' %}">Abonnement</a></li>
+                        <li class="scroll-to-section"><a href="{% url 'activité' %}">Activités</a></li>
+                        <li class="scroll-to-section"><a href="{% url 'contact' %}">Qui sommes-nous?</a></li>
+                        <li class="scroll-to-section"><a href="#contact-us">Contact</a></li> 
+                        <li class="scroll-to-section"><a href="{% url 'login' %}">Connexion</a></li>
+                        <li class="main-button"><a href="{% url 'register' %}">Inscription</a></li>
+                    </ul>   
+                   
+                    <a class='menu-trigger'>
+                        <span>Menu</span>
+                    </a>
+                    <!-- ***** Menu End ***** -->
+                </nav>
+            </div>
+        </div>
+    </div>
+</header>

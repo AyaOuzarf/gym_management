@@ -1,0 +1,66 @@
+
+/* Appliquer une image en arrière-plan */
+body {
+    background: url('/static/images/cta-bg.jpg') no-repeat center center fixed;
+    background-size: cover;
+}
+
+/* Style du conteneur du formulaire */
+.container {
+    max-width: 600px;
+    margin-top: 50px;
+    background: rgba(255, 255, 255, 0.546); /* Transparence */
+    backdrop-filter: blur(10px); /* Effet flou */
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+
+
+
+
+/* Style du bouton */
+button[type="submit"] {
+    background-color: #ed563b;
+    color: white;
+    font-weight: bold;
+    border: none;
+    padding: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    width: 100%;
+    transition: 0.3s;
+}
+
+button[type="submit"]:hover {
+    background-color: #f24628;
+}
+
+
+
+
+h2 {
+    margin-bottom: 30px;
+    font-family: 'Arial', sans-serif;
+    font-size: 34px;
+    color: white;
+    font-weight: 300;
+}
+
+.form-label {
+    font-weight: bold;
+}
+
+.form-control, .form-select {
+    border-radius: 5px;
+}
+.form-control, .form-select {
+    background: rgba(255, 255, 255, 0.696);
+    border: none;
+    color: #333;
+}
+
+button[type="submit"] {
+    margin-top: 20px;
+}

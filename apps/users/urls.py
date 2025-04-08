@@ -13,6 +13,8 @@ urlpatterns = [
     path('logout/', views.logout_view, name='logout'),
     path('register/', views.register, name='register'),
     path('profile/', views.profile, name='profile'),
+    path('activité/', views.activité, name='activité'),
+    path('réservation/', views.réservation, name='réservation'),
 ]
 
 
