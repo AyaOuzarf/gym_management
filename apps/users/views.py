@@ -15,6 +15,12 @@ def home(request):
 def contact(request):
     return render(request, 'gym_management/contact.html')
 
+def réservation(request):
+    return render(request, 'gym_management/réservation.html')
+
+def activité(request):
+    return render(request, 'gym_management/activité.html')
+
 # ==============================
 # 🔐 AUTHENTIFICATION & PROFIL
 # ==============================

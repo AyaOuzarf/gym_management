@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Réservation de Cours</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/réservation_style.css' %}">
+</head>
+<body>
+
+<div class="container mt-5">
+    <h2 class="text-center">Réservation de Cours</h2>
+    <form method="post" action="{% url 'réservation' %}">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="firstName" class="form-label">Prénom</label>
+            <input type="text" class="form-control" id="firstName" name="first_name" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="lastName" class="form-label">Nom</label>
+            <input type="text" class="form-control" id="lastName" name="last_name" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="course" class="form-label">Choisir un Cours</label>
+            <select class="form-select" id="course" name="course" required>
+                <option value="Yoga">Yoga</option>
+                <option value="Pilates">Pilates</option>
+                <option value="Cardio">Cardio</option>
+                <option value="CrossFit">CrossFit</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="day" class="form-label">Choisir un Jour</label>
+            <select class="form-select" id="day" name="day" required>
+                <option value="Lundi">Lundi</option>
+                <option value="Mardi">Mardi</option>
+                <option value="Mercredi">Mercredi</option>
+                <option value="Jeudi">Jeudi</option>
+                <option value="Vendredi">Vendredi</option>
+                <option value="Samedi">Samedi</option>
+                <option value="Dimanche">Dimanche</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Réserver</button>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
