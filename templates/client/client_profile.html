@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Profil du Client</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f9f9f9;
+      padding: 30px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background-color: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #007BFF;
+    }
+
+    .client-info {
+      font-size: 1.1em;
+      color: #333;
+    }
+
+    .client-info div {
+      margin-bottom: 15px;
+    }
+
+    .bold {
+      font-weight: bold;
+    }
+
+    .profile-image {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      margin: 20px auto;
+      object-fit: cover;
+      border: 3px solid #007BFF;
+    }
+
+    .button {
+      display: block;
+      width: 200px;
+      margin: 20px auto;
+      padding: 10px;
+      text-align: center;
+      background-color: #007BFF;
+      color: white;
+      border-radius: 5px;
+      text-decoration: none;
+    }
+
+    .button:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Profil de {{ client.nom }}</h1>
+
+    <!-- Affichage de l'image de profil -->
+    {% if client.image_profil %}
+      <img src="{{ client.image_profil.url }}" alt="Image de Profil" class="profile-image">
+    {% else %}
+      <img src="/media/profile_images/default.jpg" alt="Image de Profil" class="profile-image"> <!-- Image par défaut si aucune image n'est définie -->
+    {% endif %}
+
+    <div class="client-info">
+      <div><span class="bold">Nom :</span> {{ client.nom }}</div>
+      <div><span class="bold">Login :</span> {{ client.login }}</div>
+      <div><span class="bold">Date de Naissance :</span> {{ client.date_de_naissance }}</div>
+      <div><span class="bold">Date d'Inscription :</span> {{ client.date_joined }}</div>
+     
+    </div>
+
+    
+  </div>
+
+</body>
+</html>

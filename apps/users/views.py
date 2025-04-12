@@ -1,8 +1,9 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect,  get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.contrib.auth.models import User
-
+from .models import *
+from django.utils import timezone
+from django.views.decorators.csrf import csrf_exempt
 # ==============================
 # 🌍 VUES GÉNÉRALES
 # ==============================
@@ -25,14 +26,83 @@ def profile(request):
     return render(request, 'users/profile.html')
 
 # Vue pour l'inscription (formulaire d'inscription)
+
+
+@csrf_exempt
 def register(request):
+
+    if request.method == 'POST':
+        login_user = request.POST['login']
+        password = request.POST['password']
+        nom = request.POST['nom']
+        datee=request.POST['date']
+        print(nom)
+
+        # Créer l'utilisateur
+        user = User.objects.create_user(login=login_user, password=password, nom=nom ,date_de_naissance=datee , role='client')
+        user.save()
+        # Authentifier l'utilisateur
+        login(request, user)
+
+        return redirect('home_dashboard')
     return render(request, 'users/register.html')
 
-# Vue pour la connexion
-def login_view(request):  # Renommé pour éviter le conflit avec la fonction login de Django
-   
 
-    return render(request, 'users/login.html')  # Rechargement de la page en cas d'échec
+# Vue pour la connexion
+@login_required
+def home_dashboard(request):
+    user=request.user
+    
+    if user.is_admin():
+        return render(request, 'users/home_dash.html',{'user':user})  # Assurez-vous que cette vue existe
+    elif user.is_coach():
+        return render(request, 'users/home_dash.html',{'user':user})  # Assurez-vous que cette vue existe
+    else :
+        print({"client connecte"})
+        return render(request, 'users/home_dash.html',{'user':user})  # Assurez-vous que cette vue existe
+
+@csrf_exempt
+def login_view(request):
+    if request.method == 'POST':
+        # Récupérer les informations du formulaire
+        login_input = request.POST.get('login')  # Utiliser .get() pour éviter KeyError
+        password_input = request.POST.get('password')
+
+        # Authentifier l'utilisateur
+        user = authenticate(request, username=login_input, password=password_input)
+
+        if user is not None:
+            # Authentifier l'utilisateur
+            login(request, user)
+
+            return redirect('home_dashboard') 
+        
+          
+        else:
+            return render(request, 'users/login.html', {
+                'error_message': "Nom d'utilisateur ou mot de passe incorrect."
+            })
+           
+    return render(request, 'users/login.html')
+
+
+   
+# @login_required
+def dashbord(request):
+    user = request.user 
+
+    if user.is_admin():
+        return redirect('admin_dashboard')
+    elif user.is_coach():
+        return redirect('coach_dashboard')
+    elif user.is_client():
+        return client_dashboard(request)
+    else:
+
+         return redirect('login') 
+
+    
+    
 
 # Vue pour la déconnexion
 def logout_view(request):  # Renommé pour éviter le conflit avec logout de Django
@@ -42,14 +112,127 @@ def logout_view(request):  # Renommé pour éviter le conflit avec logout de Dja
 # ==============================
 # 🏋️ TABLEAUX DE BORD (DASHBOARDS)
 # ==============================
+# views.py
 
 
-def dashboard(request):
-    return render(request, 'gym_management/dashboard.html')
+def admin_dashboard(request):
+    return render(request, 'gym_management/admin_dashboard.html')
 
 def coach_dashboard(request):
     return render(request, 'gym_management/coach_dashboard.html')
 
 
-def user_dashboard(request):
-    return render(request, 'gym_management/user_dashboard.html')
+def client_dashboard(request):
+    user = request.user  # Client connecté
+
+    # Abonnement actif
+    abonnement_actif = Participer.objects.filter(client=user, est_actif=True).order_by('-date').first()
+
+    # Prochaines séances
+    prochaines_seances = (
+        Effectuer.objects
+        .filter(client=user, seance__date__gte=timezone.now().date())
+        .select_related('seance')
+        .order_by('seance__date')[:3]
+    )
+
+    # Cours réservés
+    cours_reserves = (
+        Reserver.objects
+        .filter(client=user, cours__date__gte=timezone.now().date())
+        .select_related('cours')
+        .order_by('cours__date')
+    )
+
+    # 🔔 Notifications reçues
+    notifications = Recevoir.objects.filter(client=user).select_related('notification')
+    nombre_notifications = notifications.count()
+
+    # 💬 Tous les messages (si liés au client via une autre logique, sinon afficher tous)
+    messages = Message.objects.all().order_by('-date')[:5]
+
+    return render(request, 'gym_management/client_dashboard.html', {
+        'utilisateur': user,
+        'abonnement_actif': abonnement_actif,
+        'prochaines_seances': prochaines_seances,
+        'cours_reserves': cours_reserves,
+        'notifications': notifications,
+        'nombre_notifications': nombre_notifications,
+        'messages': messages,
+    })
+
+
+
+#========================================================
+
+@login_required
+def client_abonnements(request):
+   
+    abonnements = Participer.objects.filter(
+      client=request.user,
+        est_actif=True
+    ).select_related('abonnement')  # Optimise la requête
+    
+    return render(request, 'client/mes_abonnements.html', {
+        'abonnements': abonnements,
+        'title': 'Mes Abonnements'
+    })
+
+from django.utils import timezone
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
+from .models import Effectuer, Seance  # Importez vos modèles
+
+@login_required
+def client_seances(request):
+    # Version corrigée
+    seances = Effectuer.objects.filter(
+        client=request.user,
+        seance__date__gte=timezone.now()  # Filtre les séances futures
+    ).select_related('seance').order_by('seance__date')  # Tri par date
+    
+    return render(request, 'client/mes_seances.html', {
+        'seances': seances,
+        'title': 'Mes Séances'
+    })
+
+
+@login_required
+def client_cours(request):
+    # Récupère toutes les réservations du client connecté
+    reservations = Reserver.objects.filter(client=request.user).select_related('cours').order_by('cours__date')
+    
+    # Prépare les données pour le template
+    cours_reserves = []
+    for reservation in reservations:
+        cours = reservation.cours
+        # Détermine la situation du client
+        if str(request.user.id) in (cours.list_principale or '').split(','):
+            situation = "Liste principale"
+        elif str(request.user.id) in (cours.list_attendee or '').split(','):
+            situation = "Liste dattente"
+        else:
+            situation = "Non confirmé"
+        
+        cours_reserves.append({
+            'id_cours': cours.id_cours,
+            'date': cours.date,
+            'situation': situation,
+            'cours_obj': cours  # Objet complet au cas où
+        })
+    
+    return render(request, 'client/mes_reservations.html', {
+        'cours_reserves': cours_reserves,
+        'title': 'Mes Réservations de Cours'
+    })
+
+def abonnements(request):
+    abonnements = Abonnement.objects.all()
+    return render(request, 'gym_management/abonnements.html', {'abonnements': abonnements})
+
+def client_profile(request, client_id):
+    # Récupère le client par son ID
+    client = get_object_or_404(User, id_user=client_id)
+    
+    # Rends la page avec les informations du client
+    return render(request, 'client/client_profile.html', {'client': client})

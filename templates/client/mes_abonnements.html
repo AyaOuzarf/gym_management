@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>{{ title }}</h2>
+<div class="card">
+    {% for abonnement in abonnements %}
+    <div class="card-body">
+        <h5>{{ abonnement.abonnement.type }}</h5>
+        <p>Valide jusqu'au : {{ abonnement.date_fin|date:"d/m/Y" }}</p>
+    </div>
+    {% empty %}
+    <p>Aucun abonnement actif.</p>
+    {% endfor %}
+</div>
+{% endblock %}

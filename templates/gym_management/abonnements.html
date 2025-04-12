@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Nos Abonnements</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      padding: 40px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    .abonnement-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      transition: transform 0.2s ease-in-out;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .titre {
+      font-weight: bold;
+      font-size: 1.2em;
+      margin-bottom: 10px;
+      color: #007BFF;
+    }
+
+    .prix {
+      color: #28a745;
+      font-size: 1.1em;
+      margin-bottom: 5px;
+    }
+
+    .type {
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Nos Offres d’Abonnement</h1>
+
+  <div class="abonnement-container">
+    {% for abo in abonnements %}
+      <div class="card">
+        <div class="titre">{{ abo.nom_abonnement }}</div>
+        <div class="prix">{{ abo.prix }} €</div>
+        <div class="type">{{ abo.type }}</div>
+      </div>
+    {% empty %}
+      <p>Aucun abonnement disponible pour le moment.</p>
+    {% endfor %}
+  </div>
+
+</body>
+</html>
+
+{% endblock %}
