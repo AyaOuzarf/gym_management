@@ -1,80 +1,191 @@
 from django.db import models
+from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin, Group, Permission
 
-class User(models.Model):
+# Définition des rôles utilisateur
+USER_ROLES = (
+    ('admin', 'Admin'),
+    ('coach', 'Coach'),
+    ('client', 'Client'),
+)
+
+class UserManager(BaseUserManager):
+    def create_user(self, login, password, role='client', **extra_fields):
+        if not login:
+            raise ValueError('Le login doit être défini')
+        user = self.model(login=login, role=role, **extra_fields)
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_superuser(self, login, password, **extra_fields):
+        extra_fields.setdefault('is_staff', True)
+        extra_fields.setdefault('is_superuser', True)
+        return self.create_user(login, password, role='admin', **extra_fields)
+
+class User(AbstractBaseUser, PermissionsMixin):
     id_user = models.BigAutoField(primary_key=True)
     date_de_naissance = models.DateField()
     login = models.CharField(max_length=255, unique=True)
     nom = models.CharField(max_length=255)
-    password = models.CharField(max_length=255)
+    image_profil = models.ImageField(upload_to='profile_images/', blank=True, null=True)  # Champ pour l'image
+    is_staff = models.BooleanField(default=False)
+    is_superuser = models.BooleanField(default=False)
+    role = models.CharField(max_length=255, choices=USER_ROLES, default='client')
+
+    groups = models.ManyToManyField(Group, related_name="custom_user_groups", blank=True)
+    user_permissions = models.ManyToManyField(Permission, related_name="custom_user_permissions", blank=True)
+
+    USERNAME_FIELD = 'login'
+    REQUIRED_FIELDS = ['nom', 'role']
+
+    objects = UserManager()
+
+    def __str__(self):
+        return f"{self.nom} ({self.role})"
+
+    def is_admin(self):
+        return self.role == 'admin'
+
+    def is_coach(self):
+        return self.role == 'coach'
+
+    def is_client(self):
+        return self.role == 'client'
 
     class Meta:
-        abstract = True  # Permet d'hériter sans créer cette table directement
+        verbose_name = "Utilisateur"
 
-class Admin(User):
-    role = models.CharField(max_length=255)
-
-class Coach(User):
-    role = models.CharField(max_length=255)
-
-class Client(User):
-    objectif = models.CharField(max_length=255, blank=True, null=True)
-    role = models.CharField(max_length=255, blank=True, null=True)
-
+# Modèle pour les équipements
 class Equipement(models.Model):
     id_equipement = models.AutoField(primary_key=True)
     date_dachat = models.DateField()
     nom = models.CharField(max_length=255)
     prix = models.FloatField()
 
-class Gerer(models.Model):
-    admin = models.ForeignKey(Admin, on_delete=models.CASCADE)
-    equipement = models.ForeignKey(Equipement, on_delete=models.CASCADE)
+    def __str__(self):
+        return self.nom
 
+    class Meta:
+        verbose_name = "Équipement"
+
+# Modèle pour gérer les équipements par les admins
+class Gerer(models.Model):
+    admin = models.ForeignKey(User, on_delete=models.CASCADE, limit_choices_to={'role': 'admin'}, related_name="gerer_admin")
+    equipement = models.ForeignKey(Equipement, on_delete=models.CASCADE, related_name="gerer_equipement")
+
+    class Meta:
+        verbose_name = "Gestion d'Équipement"
+
+# Modèle de message
 class Message(models.Model):
     id_message = models.AutoField(primary_key=True)
     contenu = models.TextField()
     date = models.DateField()
     objectif = models.CharField(max_length=255)
 
+    def __str__(self):
+        return f"Message du {self.date}"
+
+# Modèle pour les absences
 class Absence(models.Model):
     id_absence = models.AutoField(primary_key=True)
     date = models.DateField()
 
+    def __str__(self):
+        return f"Absence {self.id_absence} - {self.date}"
+
+# Modèle des séances
 class Seance(models.Model):
     id_seance = models.AutoField(primary_key=True)
     date = models.DateField()
     objectif = models.CharField(max_length=255)
 
-class Participer(models.Model):
-    client = models.ForeignKey(Client, on_delete=models.CASCADE)
-    seance = models.ForeignKey(Seance, on_delete=models.CASCADE)
+    def __str__(self):
+        return f"Séance {self.id_seance} - {self.date}"
 
-class Effectuer(models.Model):
-    client = models.ForeignKey(Client, on_delete=models.CASCADE)
-    seance = models.ForeignKey(Seance, on_delete=models.CASCADE)
 
+# Modèle pour les abonnements
 class Abonnement(models.Model):
     id_abonnement = models.AutoField(primary_key=True)
     nom_abonnement = models.CharField(max_length=255)
     prix = models.FloatField()
     type = models.CharField(max_length=255)
 
+    def __str__(self):
+        return self.nom_abonnement
+
+    class Meta:
+        verbose_name = "Abonnement"
+
+
+
+# Participation aux séances
+class Participer(models.Model):
+    client = models.ForeignKey(User, on_delete=models.CASCADE, limit_choices_to={'role': 'client'}, related_name="participations")
+    abonnement = models.ForeignKey(Abonnement, on_delete=models.CASCADE, related_name="participants")
+    date= models.DateTimeField()
+    est_actif=models.BooleanField(default=True)
+
+# Effectuer une séance
+class Effectuer(models.Model):
+    client = models.ForeignKey(User, on_delete=models.CASCADE, limit_choices_to={'role': 'client'}, related_name="seances_effectuees")
+    seance = models.ForeignKey(Seance, on_delete=models.CASCADE, related_name="seances_effectuees")
+
+
+# Modèle pour les notifications
 class Notification(models.Model):
     id_notification = models.AutoField(primary_key=True)
     contenu = models.TextField()
     date = models.DateField()
     source = models.CharField(max_length=255)
 
-class Recevoir(models.Model):
-    client = models.ForeignKey(Client, on_delete=models.CASCADE)
-    notification = models.ForeignKey(Notification, on_delete=models.CASCADE)
+    def __str__(self):
+        return f"Notification {self.id_notification}"
 
+# Réception des notifications par les clients
+class Recevoir(models.Model):
+    client = models.ForeignKey(User, on_delete=models.CASCADE, limit_choices_to={'role': 'client'}, related_name="notifications_reçues")
+    notification = models.ForeignKey(Notification, on_delete=models.CASCADE, related_name="notifications_envoyées")
+
+# Cours à nombre de places limité
 class CoursLimite(models.Model):
     id_cours = models.AutoField(primary_key=True)
     date = models.DateField()
     list_attendee = models.TextField(blank=True, null=True)
     list_principale = models.TextField(blank=True, null=True)
 
+    def __str__(self):
+        return f"Cours {self.id_cours} - {self.date}"
+    
+    def add_to_liste_principale(self, user_id):
+        #"""Ajoute un utilisateur à la liste principale"""
+        current = (self.list_principale or '').split(',')
+        if str(user_id) not in current:
+            current.append(str(user_id))
+            self.list_principale = ','.join(filter(None, current))
+            self.save()
+    
+    def add_to_liste_attente(self, user_id):
+        """Ajoute un utilisateur à la liste d'attente"""
+        current = (self.list_attendee or '').split(',')
+        if str(user_id) not in current:
+            current.append(str(user_id))
+            self.list_attendee = ','.join(filter(None, current))
+            self.save()
+    
+    def get_liste_principale(self):
+        """Retourne les IDs de la liste principale"""
+        return [int(id) for id in (self.list_principale or '').split(',') if id]
+    
+    def get_liste_attente(self):
+        """Retourne les IDs de la liste d'attente"""
+        return [int(id) for id in (self.list_attendee or '').split(',') if id]
+
+
+    class Meta:
+        verbose_name = "Cours Limité"
+
+# Réservations de cours
 class Reserver(models.Model):
-    client = models.ForeignKey(Client, on_delete=models.CASCADE)
-    cours = models.ForeignKey(CoursLimite, on_delete=models.CASCADE)
+    client = models.ForeignKey(User, on_delete=models.CASCADE, limit_choices_to={'role': 'client'}, related_name="reservations")
+    cours = models.ForeignKey(CoursLimite, on_delete=models.CASCADE, related_name="cours_reserves")
