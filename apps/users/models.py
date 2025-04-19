@@ -1,4 +1,6 @@
 from django.db import models
+from django.core.exceptions import ValidationError
+from datetime import datetime  
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin, Group, Permission
 
 # Définition des rôles utilisateur
@@ -24,7 +26,15 @@ class UserManager(BaseUserManager):
 
 class User(AbstractBaseUser, PermissionsMixin):
     id_user = models.BigAutoField(primary_key=True)
-    date_de_naissance = models.DateField()
+    date_de_naissance = models.DateField(
+        verbose_name="Date de naissance",
+        help_text="Format: JJ/MM/AAAA"
+    )
+    
+    def clean(self):
+        if self.date_de_naissance and self.date_de_naissance.year > datetime.now().year - 10:
+            raise ValidationError("La date de naissance n'est pas valide")
+        
     login = models.CharField(max_length=255, unique=True)
     nom = models.CharField(max_length=255)
     image_profil = models.ImageField(upload_to='profile_images/', blank=True, null=True)  # Champ pour l'image

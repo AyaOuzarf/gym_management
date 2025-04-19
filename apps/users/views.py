@@ -4,9 +4,56 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from .models import *
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
+from django.contrib import messages
 # ==============================
 # 🌍 VUES GÉNÉRALES
 # ==============================
+# views.py
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+import json
+
+@require_POST
+def update_profile_image(request, client_id):
+    try:
+        client = User.objects.get(pk=client_id)
+        if 'image_profil' in request.FILES:
+            client.image_profil = request.FILES['image_profil']
+            client.save()
+            return JsonResponse({
+                'success': True,
+                'new_image_url': client.image_profil.url
+            })
+        return JsonResponse({'success': False, 'error': 'No image provided'}, status=400)
+    except User.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Client not found'}, status=404)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+#/////////////////////////////
+@require_POST
+def update_client_data(request, client_id):
+    client = get_object_or_404(User, pk=client_id)
+    
+    try:
+        # Mise à jour des données uniquement
+        client.nom = request.POST.get('nom')
+        client.date_de_naissance = request.POST.get('date_de_naissance')
+        client.save()
+        
+        messages.success(request, 'Informations mises à jour avec succès!')
+    except Exception as e:
+        messages.error(request, f'Erreur lors de la mise à jour: {str(e)}')
+    
+    return redirect('client_profile', client_id=client.id_user)
+
+
+
+
+
+
+
+
+
 
 # Vue pour la page d'accueil
 def home(request):

@@ -1,5 +1,3 @@
-{% extends 'base.html' %}
-
 {% block title %}Inscription{% endblock %}
 
 {% block content %}
@@ -12,12 +10,12 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body {
-            background: url('C:/Users/pc/OneDrive/Documents/Pictures/png/images.PNG') no-repeat center center fixed;
+            background: url('/static/images/salle.jpg') no-repeat center center fixed;
             background-size: cover;
             color: #fff;
         }
         .form-container {
-            max-width: 350px;
+            width: 500px;
             background: rgba(0, 0, 0, 0.7);
             padding: 15px;
             border-radius: 10px;
@@ -59,28 +57,33 @@
                 {% csrf_token %}
                 <div class="mb-2">
                     <label class="form-label">Nom complet</label>
-                    <input type="text" class="form-control" name="nom"  required  >
+                    <input type="text" class="form-control" name="nom" required>
+                </div>
                 
-               
+                <div class="mb-2">
                     <label class="form-label">Date de naissance</label>
-                    <input type="date" class="form-control" name="date" required>
+                    <input type="date" class="form-control" name="date_de_naissance" required>
+                </div>
                 
-               
+                <div class="mb-2">
                     <label class="form-label">Login</label>
                     <input type="text" class="form-control" name="login" required>
-               
+                </div>
                 
+                <div class="mb-2">
                     <label class="form-label">Mot de passe</label>
-                    <input type="password" class="form-control" required >
+                    <input type="password" class="form-control" name="password" required>
+                </div>
                 
-                
+                <div class="mb-2">
                     <label class="form-label">Confirmer le mot de passe</label>
-                    <input type="password" class="form-control" id="confirm-password" name="password"  required>
+                    <input type="password" class="form-control" name="confirm_password" required>
+                </div>
                 
-                <!-- <div class="mb-2">
+                <div class="mb-2">
                     <label class="form-label">Objectifs</label>
-                    <select class="form-control" id="objectif-select">
-                        <option disabled selected>Sélictionnez un objectif</option>
+                    <select class="form-control" id="objectif-select" name="objectif">
+                        <option disabled selected>Sélectionnez un objectif</option>
                         <option value="Basic Fitness">Basic Fitness</option>
                         <option value="New Gym Training">New Gym Training</option>
                         <option value="Basic Muscle Course">Basic Muscle Course</option>
@@ -89,52 +92,41 @@
                         <option value="Body Building Course">Body Building Course</option>
                         <option value="Autre">Autre</option>
                     </select>
-                    <input type="text" class="form-control mt-2 hidden" id="objectif" placeholder="Décrivez votre objectif d'entraînement" required>
+                    <input type="text" class="form-control mt-2 hidden" id="objectif" name="objectif_personnalise" placeholder="Décrivez votre objectif d'entraînement">
                     <p id="entered-goal" class="hidden text-white mt-2">Votre objectif : <span id="user-goal"></span></p>
-                </div> -->
+                </div>
+                
                 <button type="submit" class="btn btn-primary w-100">S'inscrire</button>
-            </div>
             </form>
         </div>
     </div>
 
-    <!-- <script>
-        document.getElementById('toggle-form').addEventListener('click', function(event) {
-            event.preventDefault();
-            let registerForm = document.getElementById('register-form');
-            let loginForm = document.getElementById('login-form');
-            let formTitle = document.getElementById('form-title');
-            
-            if (registerForm.classList.contains('hidden')) {
-                registerForm.classList.remove('hidden');
-                loginForm.classList.add('hidden');
-                formTitle.textContent = "Inscription";
-                this.textContent = "Déjà un compte ? Connexion";
-            } else {
-                registerForm.classList.add('hidden');
-                loginForm.classList.remove('hidden');
-                formTitle.textContent = "Connexion";
-                this.textContent = "Pas encore de compte ? Inscription";
-            }
-        });
-
+    <script>
         document.getElementById('objectif-select').addEventListener('change', function() {
             let objectifInput = document.getElementById('objectif');
             let enteredGoalText = document.getElementById('entered-goal');
             let userGoal = document.getElementById('user-goal');
+            
             if (this.value === "Autre") {
                 objectifInput.classList.remove('hidden');
-                objectifInput.value = "";
+                objectifInput.required = true;
                 enteredGoalText.classList.add('hidden');
+                setTimeout(() => objectifInput.focus(), 100);
             } else {
                 objectifInput.classList.add('hidden');
-                objectifInput.value = this.value;
+                objectifInput.required = false;
                 userGoal.textContent = this.value;
                 enteredGoalText.classList.remove('hidden');
             }
         });
-    </script> -->
+
+        document.getElementById('objectif').addEventListener('input', function() {
+            let userGoal = document.getElementById('user-goal');
+            let enteredGoalText = document.getElementById('entered-goal');
+            userGoal.textContent = this.value;
+            enteredGoalText.classList.toggle('hidden', this.value.trim() === "");
+        });
+    </script> 
 </body>
 </html>
-    </form>
 {% endblock %}
