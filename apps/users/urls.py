@@ -15,6 +15,7 @@ urlpatterns = [
 
     path('activité/', views.activité, name='activité'),
     path('réservation/', views.réservation, name='réservation'),
+<<<<<<< HEAD
 
     path('dashboard/', views.dashbord, name='dashboard'),
     path('dashboard/seances', views.client_seances, name='mes_seances'),
@@ -23,6 +24,10 @@ urlpatterns = [
     path('dashboard/profile/<int:client_id>/', views.client_profile, name='client_profile'),
     path('abonnements/', views.abonnements, name='abonnements'),
 
+=======
+    path('abonnement/', views.abonnement, name='abonnement'),
+    path('qui_sommes_nous/', views.qui_sommes_nous, name='qui_sommes_nous'),
+>>>>>>> wahiba
 ]
 
 
