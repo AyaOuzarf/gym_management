@@ -21,6 +21,12 @@ def réservation(request):
 def activité(request):
     return render(request, 'gym_management/activité.html')
 
+def abonnement(request):
+    return render(request, 'gym_management/abonnement.html')
+
+def qui_sommes_nous(request):
+    return render(request, 'gym_management/qui_sommes_nous.html')
+
 # ==============================
 # 🔐 AUTHENTIFICATION & PROFIL
 # ==============================

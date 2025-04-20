@@ -1,0 +1,227 @@
+
+    {% extends 'base.html' %}
+
+    {% load static %}  <!-- Ajouter cette ligne pour charger le tag 'static' -->
+    
+    {% block content %}
+  
+    <div class="title">
+      <p class="intro-text">
+        BOUNOUAIL GYM est une salle de sport spécialisée dans la musculation, mais elle propose également divers cours collectifs dont certains sont à places limitées. Ce qui distingue BOUNOUAIL GYM, ce sont ses 3 types d’abonnements flexibles adaptés à tous les profils, ainsi que ses 2 offres exceptionnelles pour maximiser votre expérience sportive.
+      </p>
+    </div>
+    
+    
+ 
+
+  <div class="three-boxes">
+    <div class="custom-card vision-section">
+      <div class="card-header">NOTRE VISION</div>
+      <p>Notre vision est de transformer des vies à l’échelle mondiale. Bien plus qu’un simple club de sport, nous aspirons à être un acteur majeur dans le changement positif dans la vie de vos membres.</p>
+    </div>
+  
+    <div class="custom-card objectif-section">
+      <div class="card-header">NOS OBJECTIFS</div>
+      <p>Notre objectif est d’être un acteur essentiel dans votre transformation, bien au-delà d’un simple espace d’entraînement.</p>
+    </div>
+  
+    <div class="custom-card mission-section">
+      <div class="card-header">NOTRE MISSION</div>
+      <p>Nous avons à cœur de vous inspirer à donner le meilleur de vous-même. Chez BOUNOUAIL GYM, nous croyons que l’effort et la force intérieure sont les piliers de votre réussite.</p>
+    </div>
+  </div>
+
+
+  
+<div id="carouselMulti" class="carousel slide" data-bs-ride="carousel">
+  <h2 class="section-title-qui">Notre Salle</h2>
+  <div class="carousel-inner">
+      <div class="carousel-item active">
+        <div class="row">
+          <div class="col-md-4">
+            <img src="{% static 'images/salle1.jpeg' %}" class="d-block w-100" alt="Box 4">
+          </div>
+          <div class="col-md-4">
+            <img src="{% static 'images/salle2.jpeg' %}" class="d-block w-100" alt="Box 5">
+          </div>
+          <div class="col-md-4">
+            <img src="{% static 'images/salle4.jpeg' %}" class="d-block w-100" alt="Box 4">
+          </div>
+        </div>
+      </div>
+  
+      <div class="carousel-item">
+        <div class="row">
+          <div class="col-md-4">
+            <img src="{% static 'images/salle4.jpeg' %}" class="d-block w-100" alt="Box 4">
+          </div>
+          <div class="col-md-4">
+            <img src="{% static 'images/salle5.jpeg' %}" class="d-block w-100" alt="Box 5">
+          </div>
+          <div class="col-md-4">
+            <img src="{% static 'images/salle1.jpeg' %}" class="d-block w-100" alt="Box 6">
+        </div>
+        </div>
+      </div>
+    </div>
+    <!-- Contrôles -->
+    <button class="carousel-control-prev" type="button" data-bs-target="#carouselMulti" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon bg-dark rounded-circle p-3" aria-hidden="true"></span>
+      <span class="visually-hidden">Précédent</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#carouselMulti" data-bs-slide="next">
+      <span class="carousel-control-next-icon bg-dark rounded-circle p-3" aria-hidden="true"></span>
+      <span class="visually-hidden">Suivant</span>
+    </button>
+  </div>
+
+  <div class="container mt-5">
+    <h2 class="section-title-qui">Les Fondateurs</h2>
+    <div class="founders">
+      <div class="person">
+        <img src="{% static 'images/fondateur1.jpg' %}"  alt="Box 6">
+        <h5>AbdelIlah Bounouail</h5>
+        <p>Fondateur principal</p>
+      </div>
+      <div class="person">
+        <img src="{% static 'images/fondateur3.jpg' %}"  alt="Box 6">
+        <h5>Aimad Bounouail</h5>
+        <p>Co-fondateur</p>
+      </div>
+      <div class="person">
+        <img src="{% static 'images/fondateur2.jpg' %}"  alt="Box 6">
+        <h5>Reda Bounouail</h5>
+        <p>Chargée de développement</p>
+      </div>
+    </div>
+
+    <div class="container faq-section" id="FOQ">
+      <div class="row justify-content-center">
+        <div class="col-12">
+          <h2 class="section-title-qui">Foire aux questions</h2>
+    
+          <div class="accordion" id="faqAccordion">
+            <!-- Question 1 -->
+            <div class="accordion-item">
+              <h2 class="accordion-header d-flex justify-content-between align-items-center" id="heading1">
+                <button class="accordion-button collapsed" type="button" style="pointer-events: none;">
+                  Quels types d'activités propose votre salle de sport ?
+                </button>
+                <span class="toggle-icon" data-bs-target="#collapse1" aria-expanded="false" aria-controls="collapse1"></span>
+              </h2>
+              <div id="collapse1" class="accordion-collapse collapse" aria-labelledby="heading1" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                  Notre salle de sport offre une large gamme d'activités, allant des cours collectifs dynamiques aux entraînements individuels avec des coachs personnalisés. Que vous cherchiez à améliorer votre condition physique, développer votre force ou simplement vous détendre, nous avons une solution adaptée à vos besoins.
+                </div>
+              </div>
+            </div>
+    
+            <!-- Question 2 -->
+            <div class="accordion-item">
+              <h2 class="accordion-header d-flex justify-content-between align-items-center" id="heading2">
+                <button class="accordion-button collapsed" type="button" style="pointer-events: none;">
+                  Quels sont les tarifs et abonnements disponibles ?
+                </button>
+                <span class="toggle-icon" data-bs-target="#collapse2" aria-expanded="false" aria-controls="collapse2"></span>
+              </h2>
+              <div id="collapse2" class="accordion-collapse collapse" aria-labelledby="heading2" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                  Nous proposons des abonnements flexibles pour répondre à tous les budgets et besoins. Des forfaits annuels et mensuels aux pass à la séance, chaque formule est conçue pour s'adapter à votre emploi du temps. Contactez-nous pour découvrir nos offres spéciales et promotions en cours.
+                </div>
+              </div>
+            </div>
+    
+            <!-- Question 3 -->
+            <div class="accordion-item">
+              <h2 class="accordion-header d-flex justify-content-between align-items-center" id="heading3">
+                <button class="accordion-button collapsed" type="button" style="pointer-events: none;">
+                  Quels sont les horaires d'ouverture ?
+                </button>
+                <span class="toggle-icon" data-bs-target="#collapse3" aria-expanded="false" aria-controls="collapse3"></span>
+              </h2>
+              <div id="collapse3" class="accordion-collapse collapse" aria-labelledby="heading3" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                  Notre salle de sport est ouverte tous les jours avec des horaires flexibles de 06 h 45 à 22 h, pour convenir à votre emploi du temps. Consultez notre planning en ligne pour voir les heures d'ouverture et les créneaux des cours collectifs.
+                </div>
+              </div>
+            </div>
+    
+            <!-- Question 4 -->
+            <div class="accordion-item">
+              <h2 class="accordion-header d-flex justify-content-between align-items-center" id="heading4">
+                <button class="accordion-button collapsed" type="button" style="pointer-events: none;">
+                  Quels sont les avantages d'adhérer à votre salle de sport ?
+                </button>
+                <span class="toggle-icon" data-bs-target="#collapse4" aria-expanded="false" aria-controls="collapse4"></span>
+              </h2>
+              <div id="collapse4" class="accordion-collapse collapse" aria-labelledby="heading4" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                  En rejoignant notre salle, vous bénéficiez d'équipements modernes, d'un encadrement professionnel et d'un accès à une communauté motivante. Que vous soyez débutant ou expérimenté, notre objectif est de vous accompagner vers vos objectifs sportifs et de bien-être.
+                </div>
+              </div>
+            </div>
+    
+            <!-- Question 5 -->
+            <div class="accordion-item">
+              <h2 class="accordion-header d-flex justify-content-between align-items-center" id="heading5">
+                <button class="accordion-button collapsed" type="button" style="pointer-events: none;">
+                  Comment puis-je découvrir votre salle de sport avant de m'inscrire ?
+                </button>
+                <span class="toggle-icon" data-bs-target="#collapse5" aria-expanded="false" aria-controls="collapse5"></span>
+              </h2>
+              <div id="collapse5" class="accordion-collapse collapse" aria-labelledby="heading5" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                  Nous offrons plusieurs options pour découvrir notre salle de sport, comme des visites guidées ou des séances uniques. Contactez-nous pour en savoir plus sur nos formules d'essai adaptées à vos besoins.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const toggleIcons = document.querySelectorAll('.toggle-icon');
+  
+      toggleIcons.forEach(toggleIcon => {
+          const collapseId = toggleIcon.getAttribute('data-bs-target');
+          const collapseElement = document.querySelector(collapseId);
+          const bsCollapse = new bootstrap.Collapse(collapseElement, { toggle: false });
+  
+          collapseElement.addEventListener('shown.bs.collapse', function () {
+              toggleIcon.classList.add('opened');
+          });
+  
+          collapseElement.addEventListener('hidden.bs.collapse', function () {
+              toggleIcon.classList.remove('opened');
+          });
+  
+          toggleIcon.addEventListener('click', function (event) {
+              event.stopPropagation();
+              if (collapseElement.classList.contains('show')) {
+                  bsCollapse.hide();
+              } else {
+                  document.querySelectorAll('.accordion-collapse.show').forEach(openItem => {
+                      bootstrap.Collapse.getInstance(openItem)?.hide();
+                  });
+                  bsCollapse.show();
+              }
+          });
+      });
+  
+      document.querySelectorAll('.accordion-button').forEach(btn => {
+          btn.addEventListener('click', function (e) {
+              e.preventDefault();
+          });
+      });
+  });
+  </script>
+    
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+ 
+  {% endblock %}
+

@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% load static %}  <!-- Ajouter cette ligne pour charger le tag 'static' -->
+
+{% block content %}
+ 
+
+    <section class="banner">
+        <div class="banner-content">
+          <h1>TROUVE FACILEMENT L’ABONNEMENT QUI TE CONVIENT</h1>
+          
+          <p class="highlight">Profitez maintenant de nos offres !</p>
+          
+          <div class="offers">
+            <div class="offer">
+              <div class="circle">1 an</div>
+              <p>2 mois offerts</p>
+            </div>
+            <div class="offer">
+              <div class="circle">6 mois</div>
+              <p>1 mois offert</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      
+  <section class="section" id="trainers">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6 offset-lg-3">
+                <div class="section-heading">
+
+                    
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card abonnement-card shadow-sm border-0">
+                  <div class="card-header bg-warning text-center text-uppercase fw-bold">
+                    Formule Essentielle
+                  </div>
+                  <div class="card-body text-center">
+                    <h3 class="fw-bold text-dark">200 DHS <small class="text-muted fs-6">/ mois</small></h3>
+                    <p class="text-muted small mb-3">
+                      Accès libre à la salle de sport en journée, parfait pour débuter à son rythme.
+                    </p>
+                    <ul class="list-unstyled text-start mb-4 px-4">
+                      <li>✔ Accès musculation & cardio</li>
+                      <li>✔ Vestiaires & douches</li>
+                      <li>✔ Sans engagement</li>
+                    </ul>
+                    <a href="#" class="btn btn-outline-dark w-75">En savoir plus</a>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card abonnement-card shadow-sm border-0">
+                  <div class="card-header bg-warning text-center text-uppercase fw-bold">
+                    Formule Plus
+                  </div>
+                  <div class="card-body text-center">
+                    <h3 class="fw-bold text-dark">300 DHS <small class="text-muted fs-6">/ mois</small></h3>
+                    <p class="text-muted small mb-3">
+                        Un bon équilibre entre liberté et accompagnement pour progresser efficacement.                        </p>
+                    <ul class="list-unstyled text-start mb-4 px-4">
+                      <li>✔ Tout l’accès Essentielle</li>
+                      <li>✔ 2 cours collectifs par semaine</li>
+                      <li>✔ Accès matin & soir</li>
+                    </ul>
+                    <a href="#" class="btn btn-outline-dark w-75">En savoir plus</a>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card abonnement-card shadow-sm border-0">
+                    <div class="card-header bg-warning text-center text-uppercase fw-bold">
+                        Formule Premium
+                  </div>
+                  <div class="card-body text-center">
+                    <h3 class="fw-bold text-dark">400 DHS <small class="text-muted fs-6">/ mois</small></h3>
+                    <p class="text-muted small mb-3">
+                        Pour  qui veulent tout avoir sans limites.
+                    </p>
+                    <ul class="list-unstyled text-start mb-4 px-4">
+                      <li>✔ Accès complet 7j/7</li>
+                      <li>✔ Cours illimités</li>
+                      <li>✔ Coaching personnalisé 1x/mois</li>
+                      <li>✔ Réductions en boutique</li>
+                    </ul>
+                    <a href="#" class="btn btn-outline-dark w-75">En savoir plus</a>
+                  </div>
+                </div>
+              </div>
+              
+        </div>
+    </div>
+</section>
+ 
+  <div class="form-section">
+    <h3 class="text-center mb-4">S'abonnez-vous</h3>
+    <form id="step1"  method="post" action="">
+        {% csrf_token %}
+      <div class="mb-3">
+        <label for="nom" class="form-label">Nom</label>
+        <input type="text" class="form-control" id="nom" required>
+      </div>
+      <div class="mb-3">
+        <label for="prenom" class="form-label">Prénom</label>
+        <input type="text" class="form-control" id="prenom" required>
+      </div>
+      <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <input type="email" class="form-control" id="email" required>
+      </div>
+      <div class="mb-3">
+        <label for="type" class="form-label">Type d’abonnement</label>
+        <select class="form-select" id="type" required>
+          <option value="">-- Choisir --</option>
+          <option>Classique</option>
+          <option>Premium</option>
+          <option>Étudiant</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label for="duree" class="form-label">Durée</label>
+        <select class="form-select" id="duree" required>
+          <option value="">-- Choisir --</option>
+          <option>1 mois</option>
+          <option>6 mois</option>
+          <option>1 an</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-primary w-100" onclick="showStep2()">Suivant</button>
+    </form>
+
+    <form id="step2" class="d-none mt-4">
+      <div class="mb-3">
+        <label class="form-label">Mode de paiement</label>
+        <select class="form-select" id="paiement" onchange="handlePaiementChange()" required>
+          <option value="">-- Choisir --</option>
+          <option value="carte">Carte bancaire</option>
+          <option value="presentiel">Présentiel</option>
+        </select>
+      </div>
+
+      <div id="carteForm" class="d-none">
+        <div class="mb-3">
+          <label for="numero" class="form-label">Numéro de carte</label>
+          <input type="text" class="form-control" id="numero">
+        </div>
+        <div class="mb-3">
+          <label for="date" class="form-label">Date d'expiration</label>
+          <input type="month" class="form-control" id="date">
+        </div>
+        <div class="mb-3">
+          <label for="cvv" class="form-label">CVV</label>
+          <input type="text" class="form-control" id="cvv">
+        </div>
+        <button class="btn btn-success w-100">Payer</button>
+      </div>
+
+      <div id="presentielMessage" class="d-none message">
+        Veuillez vous présenter chez la salle pour compléter le processus d'abonnement.
+      </div>
+    </form>
+  </div>
+
+  <script>
+    function showStep2() {
+        document.getElementById("step1").classList.add("d-none");
+        document.getElementById("step2").classList.remove("d-none");
+      }
+      
+      function handlePaiementChange() {
+        const choix = document.getElementById("paiement").value;
+        const carteForm = document.getElementById("carteForm");
+        const message = document.getElementById("presentielMessage");
+      
+        if (choix === "carte") {
+          carteForm.classList.remove("d-none");
+          message.classList.add("d-none");
+        } else if (choix === "presentiel") {
+          carteForm.classList.add("d-none");
+          message.classList.remove("d-none");
+        } else {
+          carteForm.classList.add("d-none");
+          message.classList.add("d-none");
+        }
+      }
+      
+  </script>
+  {% endblock %}
+

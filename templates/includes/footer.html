@@ -7,10 +7,10 @@
             <div class="col-md-6 col-lg-4 mb-3">
                 <h5 class="text-uppercase fw-bold">Liens utiles</h5>
                 <ul class="list-unstyled">
-                    <li><a href="#" class="footer-link">Contacter nous</a></li>
-                    <li><a href="#" class="footer-link">Qui sommes-nous</a></li>
-                    <li><a href="#" class="footer-link">Foire aux questions</a></li>
-                    <li><a href="#" class="footer-link">Nos activités</a></li>
+                    <li><a href="{% url 'home' %}#contact-us" class="footer-link">Contacter nous</a></li>
+                    <li><a href="{% url 'qui_sommes_nous' %}" class="footer-link">Qui sommes-nous</a></li>
+                    <li><a href="{% url 'qui_sommes_nous' %}#FOQ" class="footer-link">Foire aux questions</a></li>
+                    <li><a href="activité" class="footer-link">Nos activités</a></li>
                 </ul>
             </div>
 
