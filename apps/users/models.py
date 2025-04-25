@@ -10,6 +10,17 @@ USER_ROLES = (
     ('client', 'Client'),
 )
 
+#Modele pour les Objectifs
+class Objectif(models.Model):
+    id_objectif=models.BigAutoField(primary_key=True)
+    titre = models.TextField()
+    class Meta:
+        verbose_name = "Objectif"
+
+
+
+
+
 class UserManager(BaseUserManager):
     def create_user(self, login, password, role='client', **extra_fields):
         if not login:
@@ -41,6 +52,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_staff = models.BooleanField(default=False)
     is_superuser = models.BooleanField(default=False)
     role = models.CharField(max_length=255, choices=USER_ROLES, default='client')
+    
+
 
     groups = models.ManyToManyField(Group, related_name="custom_user_groups", blank=True)
     user_permissions = models.ManyToManyField(Permission, related_name="custom_user_permissions", blank=True)
@@ -65,7 +78,26 @@ class User(AbstractBaseUser, PermissionsMixin):
     class Meta:
         verbose_name = "Utilisateur"
 
-# Modèle pour les équipements
+#Models de statistique==============================================
+class Performance_Objectif(models.Model):
+    client = models.ForeignKey(User, on_delete=models.CASCADE, limit_choices_to={'role': 'client'}, related_name="performance_effectuees")
+    objectif = models.ForeignKey(Objectif, on_delete=models.CASCADE, related_name="objectif_client")
+    date_creation = models.DateField(auto_now_add=True)
+    est_atteint = models.BooleanField(default=False)
+
+
+class Poids(models.Model):
+    client = models.ForeignKey(User, on_delete=models.CASCADE, limit_choices_to={'role': 'client'}, related_name="poid_attiend")
+    poids_kg = models.FloatField()
+    date = models.DateField()
+
+
+
+
+
+
+
+# Modèle pour les équipements===================================================
 class Equipement(models.Model):
     id_equipement = models.AutoField(primary_key=True)
     date_dachat = models.DateField()

@@ -46,15 +46,6 @@ def update_client_data(request, client_id):
     
     return redirect('client_profile', client_id=client.id_user)
 
-
-
-
-
-
-
-
-
-
 # Vue pour la page d'accueil
 def home(request):
     return render(request, 'gym_management/home.html')
@@ -81,24 +72,87 @@ def profile(request):
 # Vue pour l'inscription (formulaire d'inscription)
 
 
+
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+import re
+
 @csrf_exempt
 def register(request):
-
     if request.method == 'POST':
-        login_user = request.POST['login']
-        password = request.POST['password']
-        nom = request.POST['nom']
-        datee=request.POST['date']
-        print(nom)
-
-        # Créer l'utilisateur
-        user = User.objects.create_user(login=login_user, password=password, nom=nom ,date_de_naissance=datee , role='client')
-        user.save()
-        # Authentifier l'utilisateur
-        login(request, user)
-
-        return redirect('home_dashboard')
+        login_user = request.POST.get('login')
+        password = request.POST.get('password')
+        nom = request.POST.get('nom')
+        datee = request.POST.get('date_de_naissance')
+        obje = request.POST.get('objectif')
+        
+        # Validation des champs
+        errors = {}
+        
+        # Validation de l'email/login
+        try:
+            validate_email(login_user)
+        except ValidationError:
+            errors['login'] = "Veuillez entrer une adresse email valide"
+        
+        # Validation du mot de passe
+        if not password:
+            errors['password'] = "Le mot de passe est requis"
+        else:
+            if len(password) < 8:
+                errors['password'] = "Le mot de passe doit contenir au moins 8 caractères"
+            if not re.search(r'[A-Z]', password):
+                errors['password'] = "Le mot de passe doit contenir au moins une majuscule"
+            if not re.search(r'[a-z]', password):
+                errors['password'] = "Le mot de passe doit contenir au moins une minuscule"
+            if not re.search(r'[0-9]', password):
+                errors['password'] = "Le mot de passe doit contenir au moins un chiffre"
+            if not re.search(r'[!@#$%^&*(),.?":{}|<>]', password):
+                errors['password'] = "Le mot de passe doit contenir au moins un caractère spécial"
+        
+        # Si des erreurs, on les affiche
+        if errors:
+            return render(request, 'users/register.html', {'errors': errors})
+        
+        try:
+            # Création de l'utilisateur
+            user = User.objects.create_user(
+                login=login_user, 
+                password=password, 
+                nom=nom,
+                date_de_naissance=datee, 
+                role='client'
+            )
+            
+            # Gestion de l'objectif
+            try:
+                ob = Objectif.objects.get(titre=obje)
+            except Objectif.DoesNotExist:
+                ob = Objectif(titre=obje)
+                ob.save()
+            
+            # Création de la performance objectif
+            Per_obj = Performance_Objectif(
+                client=user,
+                objectif=ob,
+                date_creation=timezone.now(),
+                est_atteint=False
+            )
+            Per_obj.save()
+            
+            # Authentification
+            login(request, user)
+            
+            return redirect('client_profile', client_id=user.id_user)
+            
+        except Exception as e:
+            # Gestion des erreurs de création utilisateur
+            errors['general'] = f"Une erreur est survenue: {str(e)}"
+            return render(request, 'users/register.html', {'errors': errors})
+    
     return render(request, 'users/register.html')
+
+
 
 
 # Vue pour la connexion
@@ -289,3 +343,19 @@ def client_profile(request, client_id):
     
     # Rends la page avec les informations du client
     return render(request, 'client/client_profile.html', {'client': client})
+
+#===================================================
+def tableau_de_bord(request):
+    poids = Poids.objects.filter(user=request.user).order_by('-date')
+    performances = Performance_Objectif.objects.filter(user=request.user)
+    absences = Absence.objects.filter(user=request.user)
+    objectifs = Objectif.objects.filter(user=request.user)
+    seances = Seance.objects.filter(user=request.user)
+
+    return render(request, "dashboard/index.html", {
+        "poids": poids,
+        "performances": performances,
+        "absences": absences,
+        "objectifs": objectifs,
+        "seances": seances
+    })
