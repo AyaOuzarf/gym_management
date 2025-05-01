@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paiement réussi</title>
+    <!-- Ajouter Bootstrap CSS dans le <head> -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Poppins:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- Modale de paiement réussi -->
+<div class="modal fade" id="successModal" tabindex="-1" role="dialog" aria-labelledby="successModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="successModalLabel">🎉 Paiement réussi</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body text-center">
+        <h3>Paiement réussi !</h3>
+        <p>Merci pour votre abonnement !</p>
+      </div>
+      <div class="modal-footer">
+        <a href="{% url 'abonnement' %}" class="btn btn-primary">Retour à l'accueil</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ajouter les scripts nécessaires à la fin de la page -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.2/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+<!-- Si tu veux que la modale s'ouvre automatiquement dès que la page est chargée, tu peux ajouter ce script -->
+<script type="text/javascript">
+    $(document).ready(function() {
+        $('#successModal').modal('show');
+    });
+</script>
+
+</body>
+</html>

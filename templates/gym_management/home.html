@@ -169,7 +169,8 @@
                   <li><a href='#tabs-2'><img src="/static/images/tabs-first-icon.png" alt="">Cardio</a></a></li>
                   <li><a href='#tabs-3'><img src="/static/images/tabs-first-icon.png" alt="">Boxe</a></a></li>
                   <li><a href='#tabs-4'><img src="/static/images/tabs-first-icon.png" alt="">CrossFit</a></a></li>
-                  <div class="main-rounded-button"><a href="#">Voir tout les cours</a></div>
+                  <div class="main-rounded-button"><a href="{% url 'activité' %}#nos-cours">Voir tous les cours</a>
+                  </div>
                 </ul>
               </div>
               <div class="col-lg-8">
@@ -179,7 +180,6 @@
                     <h4>Musculation</h4>
                     <p>Explorez nos cours de musculation, conçus pour sculpter votre corps et renforcer vos muscles grâce à des séances ciblées et personnalisées, encadrées par nos coachs experts pour des résultats visibles et durables.</p>
                     <div class="main-button">
-                        <a href="#">Voir le cours</a>
                     </div>
                   </article>
                   <article id='tabs-2'>
@@ -187,7 +187,6 @@
                     <h4>Cardio</h4>
                     <p>Rejoignez nos séances de cardio pour améliorer votre endurance, brûler des calories et renforcer votre cœur. Nos cours dynamiques sont adaptés à tous les niveaux et vous permettent de vous dépasser tout en vous amusant.</p>
                     <div class="main-button">
-                        <a href="#">Voir le cours</a>
                     </div>
                   </article>
                   <article id='tabs-3'>
@@ -195,7 +194,6 @@
                     <h4>Boxe</h4>
                     <p>Apprenez les techniques de boxe tout en renforçant votre corps. Nos cours de boxe offrent un excellent moyen de développer votre force, votre coordination et de libérer le stress.</p>
                     <div class="main-button">
-                        <a href="#">Voir le cours</a>
                     </div>
                   </article>
                   <article id='tabs-4'>
@@ -203,7 +201,6 @@
                     <h4>CrossFit</h4>
                     <p>Relevez le défi avec nos séances de CrossFit, un entraînement intense qui combine force, endurance et agilité. Nos coachs vous aideront à atteindre vos objectifs de performance, tout en garantissant une progression adaptée à votre niveau.</p>
                     <div class="main-button">
-                        <a href="#">Voir le cours</a>
                     </div>
                   </article>
                 </section>
@@ -404,22 +401,7 @@
    
 
     <!-- jQuery -->
-    <script src="/static/js/jquery-2.1.0.min.js"></script>
-
-    <!-- Bootstrap -->
-    <script src="/static/js/popper.js"></script>
-    <script src="/static/js/bootstrap.min.js"></script>
-
-    <!-- Plugins -->
-    <script src="/static/js/scrollreveal.min.js"></script>
-    <script src="/static/js/waypoints.min.js"></script>
-    <script src="/static/js/jquery.counterup.min.js"></script>
-    <script src="/static/js/imgfix.min.js"></script> 
-    <script src="/static/js/mixitup.js"></script> 
-    <script src="/static/js/accordions.js"></script>
-    
-    <!-- Global Init -->
-    <script src="/static/js/custom.js"></script>
+   
 
 
 {% endblock %}

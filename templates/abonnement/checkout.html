@@ -1,0 +1,45 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paiement Stripe</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <script src="https://js.stripe.com/v3/"></script> <!-- Stripe.js -->
+  <script src="{% static 'js/main.js' %}"></script> <!-- Ton fichier JS -->
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #74ebd5 0%, #acb6e5 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .card {
+      padding: 2rem;
+      border-radius: 1rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+
+<body>
+  <section class="section">
+    <div class="container">
+      <div class="card">
+        <h1 class="title has-text-centered">Finaliser votre paiement</h1>
+        <p class="subtitle has-text-centered">Cliquez sur le bouton ci-dessous pour procéder au paiement sécurisé.</p>
+        <div class="has-text-centered mt-5">
+          <button class="button is-primary is-large" id="submitBtn">
+            💳 Payer avec Stripe
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paiement annulé</title>
+    <!-- Ajouter Bootstrap CSS dans le <head> -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Poppins:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- Modale de paiement annulé -->
+<div class="modal fade" id="cancelModal" tabindex="-1" role="dialog" aria-labelledby="cancelModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="cancelModalLabel">❌ Paiement annulé</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body text-center">
+        <h3>Paiement annulé</h3>
+        <p>Vous pouvez réessayer à tout moment.</p>
+      </div>
+      <div class="modal-footer">
+        <a href="{% url 'checkout' %}" class="btn btn-danger">Réessayer</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bouton pour déclencher la modale (si tu veux la tester avec un clic) -->
+<!-- <button type="button" class="btn btn-danger" data-toggle="modal" data-target="#cancelModal">Afficher l'erreur</button> -->
+
+<!-- Ajouter les scripts nécessaires à la fin de la page -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.2/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+<!-- Si tu veux que la modale s'ouvre automatiquement dès que la page est chargée, tu peux ajouter ce script -->
+<script type="text/javascript">
+    $(document).ready(function() {
+        $('#cancelModal').modal('show');
+    });
+</script>
+
+</body>
+</html>

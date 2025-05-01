@@ -121,3 +121,8 @@ STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+STRIPE_PUBLIC_KEY = "pk_test_51RG3cb8xu7rJLwhVu6GVnMDgIpgiaZCSjks2Qk2E5IeV1hYZtOSj2QTbruGvIqTpV01mC6LktRIkHbOIVtLn02Ra00VnxQ2KjE" 
+STRIPE_SECRET_KEY = "sk_test_51RG3cb8xu7rJLwhVKl8knbBJ7U0OR7zrlVbFX3V4sRwhoeH2i7RiVylayaDoAAZstip1tqL6XmJyNQz7W05pH7l4007hFFul1W"  
+
+AUTH_USER_MODEL = 'users.User'
