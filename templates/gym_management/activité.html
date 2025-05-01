@@ -5,6 +5,143 @@
 {% block content %}
 
     <!-- 🌍 Image de fond pleine page avec texte -->
+    <section class="hero">
+        <div class="overlay">
+            <h1><span>N</span>os <span>A</span>ctivités</h1>
+            <p>Entraînez-vous, progressez et dépassez-vous !</p>
+        </div>
+    </section>
+    
+    <!-- 🏋️‍♂️ Section Nos Activités -->
+    <section id="main-section">
+        <!-- Section Activités -->
+        <div id="activites-section" class="container my-5">
+          <div class="row align-items-center">
+            <div class="col-md-6">
+              <h2 class="section-title">NOS ACTIVITÉS</h2>
+              <div class="section-underline"></div>
+              <p>
+                Les activités sportives apportent une multitude de bienfaits pour l’organisme, tant sur le plan physique que mental. Pratiquer un exercice physique de manière régulière contribue à rallonger l’espérance de vie, améliore le fonctionnement cardiovasculaire, renforce les muscles et les os, tout en stimulant le système immunitaire. À court terme, le sport déclenche la libération d’endorphines, ces hormones du bien-être qui procurent une sensation immédiate de plaisir, réduisent le stress et améliorent l’humeur.
+
+                Mais au-delà de la santé, les raisons qui poussent chacun à rejoindre une salle de sport sont aussi diverses que personnelles : remise en forme après une période d’inactivité, prise de masse musculaire, perte de poids, développement de l’endurance, amélioration de la posture ou même rééducation après une blessure. Ces objectifs peuvent évoluer au fil du temps, à mesure que l’on progresse et que la pratique devient une véritable source de motivation, d’accomplissement et de dépassement de soi.            </div>
+            <div class="col-md-6">
+              <img src="{% static 'images/box.jpeg' %}" class="img-fluid shadow-lg" alt="Salle de sport">
+            </div>
+          </div>
+        </div>
+      
+        <!-- Section Cours Disponibles -->
+        <div id="cours-disponibles" class="container my-5">
+          <div class="row align-items-center">
+            <div class="col-md-6 order-md-2">
+              <h2 class="section-title">COURS DISPONIBLES</h2>
+              <div class="section-underline"></div>
+              <p>
+                Nos cours sont conçus pour répondre à tous les niveaux, que vous soyez débutant ou athlète confirmé. Venez découvrir une large gamme d’activités adaptées à vos objectifs : musculation pour développer votre force, box yoga pour renforcer votre souplesse et votre concentration, ou encore crossfit pour améliorer votre endurance et vos performances globales.
+
+Chaque séance est encadrée par des coachs professionnels passionnés, à l’écoute de vos besoins et prêts à vous accompagner dans votre progression. Nos programmes variés et évolutifs permettent à chacun de s’entraîner à son rythme tout en bénéficiant d’un encadrement de qualité dans une ambiance conviviale et motivante.            </p>
+            </div>
+            <div class="col-md-6 order-md-1">
+              <img src="{% static 'images/crossfit.jpg' %}" class="img-fluid shadow-lg" alt="Cours de sport">
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <section id="cours-grid" class="container my-5" >
+        <div class="text-center mb-4">
+          <h2 class="section-title" id="nos-cours">DÉCOUVRE NOS ACTIVITÉS</h2>
+          <div class="section-underline" style="margin-left: 34%"></div>
+          <p>CHOISIS TA DISCIPLINE</p>
+
+        </div>
+        <div class="row g-4">
+      
+          <!-- Carte Musculation -->
+          <div class="col-md-6">
+            <div class="flip-card" onclick="flipCard(this)">
+              <div class="flip-card-inner">
+                <div class="flip-card-front">
+                  <img src="{% static 'images/musculation.webp' %}" class="img-fluid w-100 h-100" alt="Musculation">
+                  <div class="overlay-text"><span>M</span>usculation</div>
+                </div>
+                <div class="flip-card-back text-white text-center p-4">
+                  <h3 class="activ_titre"><span>M</span>usculation</h3>
+                  <p>La musculation est la discipline idéale pour ceux qui souhaitent gagner en force, en volume musculaire ou simplement tonifier leur corps. En travaillant de manière ciblée chaque groupe musculaire, vous améliorez non seulement votre apparence physique, mais aussi votre posture, votre métabolisme et votre bien-être général. Nos coachs vous guideront dans l’utilisation des machines, des poids libres et dans la réalisation de programmes personnalisés, adaptés à votre niveau et à vos objectifs. Que vous cherchiez à prendre du muscle, à améliorer vos performances sportives ou à prévenir certaines douleurs, la musculation est un pilier incontournable.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+      
+          <!-- Carte Cardio -->
+          <div class="col-md-6">
+            <div class="flip-card" onclick="flipCard(this)">
+              <div class="flip-card-inner">
+                <div class="flip-card-front">
+                  <img src="{% static 'images/cardioAC.jpg' %}" class="img-fluid w-100 h-100" alt="Cardio">
+                  <div class="overlay-text"><span>C</span>ardio</div>
+                </div>
+                <div class="flip-card-back text-white text-center p-4">
+                  <h3 class="activ_titre"><span>C</span>ardio</h3>
+                  <p>Le cardio est un excellent moyen de renforcer votre cœur, d’augmenter votre capacité respiratoire et de brûler des calories efficacement. Nos cours de cardio sont conçus pour être accessibles à tous, avec des exercices variés (course, vélo, rameur, exercices au poids du corps, etc.) qui améliorent l’endurance, la coordination et la forme générale. En plus des bienfaits physiques, l’activité cardio a un impact très positif sur le mental : elle libère des endorphines, réduit le stress et booste l’humeur. Que vous souhaitiez perdre du poids, vous remettre en forme ou simplement bouger avec plaisir, nos séances dynamiques sont faites pour vous !</p>
+                </div>
+              </div>
+            </div>
+          </div>
+      
+          <!-- Carte Crossfit -->
+          <div class="col-md-6">
+            <div class="flip-card" onclick="flipCard(this)">
+              <div class="flip-card-inner">
+                <div class="flip-card-front">
+                  <img src="{% static 'images/crossfit.jpg' %}" class="img-fluid w-100 h-100" alt="Crossfit">
+                  <div class="overlay-text"><span>C</span>rossfit</div>
+                </div>
+                <div class="flip-card-back text-white text-center p-4">
+                  <h3 class="activ_titre"><span>C</span>rossfit</h3>
+                  <p>Le Crossfit est une méthode d'entraînement complète et stimulante qui combine des mouvements issus de plusieurs disciplines comme l’haltérophilie, la gymnastique et l’endurance. Chaque séance est un défi unique qui permet de renforcer tout le corps de manière fonctionnelle. Vous développerez votre force, votre vitesse, votre agilité, votre coordination et votre résistance mentale. L’ambiance collective et l’effet de groupe favorisent la motivation et le dépassement de soi. Adapté à tous les niveaux grâce à des exercices modulables, le Crossfit est parfait pour celles et ceux qui veulent se sentir plus forts, plus rapides et plus confiants.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+      
+          <!-- Carte Box -->
+          <div class="col-md-6">
+            <div class="flip-card" onclick="flipCard(this)">
+              <div class="flip-card-inner">
+                <div class="flip-card-front">
+                  <img src="{% static 'images/box.jpeg' %}" class="img-fluid w-100 h-100" alt="Box">
+                  <div class="overlay-text"><span>B</span>ox</div>
+                </div>
+                <div class="flip-card-back text-white text-center p-4">
+                  <h3 class="activ_titre"><span>B</span>ox</h3>
+                  <p>Nos cours de Box sont bien plus qu’un simple entraînement physique : c’est un exutoire, un défouloir, un moment de dépassement total. En combinant les techniques de boxe (frappes, esquives, déplacements) à des exercices de renforcement musculaire et de cardio, vous améliorez votre endurance, votre explosivité, votre coordination et votre confiance en vous. Accessible à tous, ce cours vous permet de brûler un maximum de calories tout en vous amusant et en libérant le stress accumulé. Vous n'avez pas besoin d’avoir déjà pratiqué la boxe – tout est enseigné dans une ambiance bienveillante et motivante.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+      
+        </div>
+      </section>
+      
+      <script>
+        function flipCard(card) {
+          card.classList.toggle('flipped');
+        }
+      </script>
+      
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+{% endblock %}
+
+{% extends 'base.html' %}
+
+{% load static %}  <!-- Ajouter cette ligne pour charger le tag 'static' -->
+
+{% block content %}
+
+    <!-- 🌍 Image de fond pleine page avec texte -->
     <header class="hero">
         <div class="overlay">
             <h1><span>N</span>os <span>A</span>ctivités</h1>

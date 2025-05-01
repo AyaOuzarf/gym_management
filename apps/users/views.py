@@ -55,10 +55,18 @@ def contact(request):
     return render(request, 'gym_management/contact.html')
 
 def réservation(request):
-    return render(request, 'gym_management/réservation.html')
+
+    return render(request, 'gym_management/réservation.html')#wahiba
 
 def activité(request):
-    return render(request, 'gym_management/activité.html')
+    return render(request, 'gym_management/activité.html')#wahiba
+
+def abonnement(request):
+    return render(request, 'gym_management/abonnement.html')#wahiba
+
+def qui_sommes_nous(request):
+    return render(request, 'gym_management/qui_sommes_nous.html') #wahiba
+
 
 # ==============================
 # 🔐 AUTHENTIFICATION & PROFIL

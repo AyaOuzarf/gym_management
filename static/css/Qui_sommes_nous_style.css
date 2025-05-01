@@ -1,0 +1,243 @@
+.title {
+  position: relative;
+  height: 600px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-end;
+  padding: 40px;
+  text-align: left;
+  overflow: hidden; /* pour éviter que le ::before dépasse */
+  color: white; /* au cas où ton texte est clair */
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.title::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: url('../images/bg_qui_sommes_nous.png') center/cover no-repeat;
+  filter: blur(6px);
+  z-index: 0;
+}
+
+.title * {
+  position: relative;
+  z-index: 1;
+}
+
+
+.title p {
+    font-size: 20px; /* plus petit que 40px */
+    color: white;
+    font-weight: 300;
+    max-width: 600px; /* limite la largeur si besoin */
+}
+
+
+.three-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  padding: 40px 20px;
+  background-color: #f8f8f8;
+}
+
+.custom-card {
+  flex: 1 1 300px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  text-align: center;
+  color: #333;
+}
+
+.custom-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+}
+
+.card-header {
+  background-color: #ee5a30;
+  color: black;
+  font-weight: bold;
+  font-size: 1.2rem;
+  padding: 15px;
+  text-transform: uppercase;
+}
+
+/* Texte de chaque carte */
+.custom-card p {
+  padding: 20px;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #444;
+}
+
+/* Responsive : empiler en mobile */
+@media screen and (max-width: 768px) {
+  .three-boxes {
+    flex-direction: column;
+    padding: 20px 10px;
+  }
+}
+
+
+  .founders, .coaches {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 40px;
+  }
+
+  .person {
+    text-align: center;
+    color: #fff;
+  }
+  .person h5{
+    color: #ee5a30;
+  }
+  .person img {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 2px solid #ee5a30;
+   }
+ 
+  .carousel-inner .row {
+    display: flex;
+    align-items: center;
+  }
+  
+  .carousel-inner img {
+    height: 400px;
+    object-fit: cover;
+    border-radius: 15px;
+  }
+
+  .carousel{
+    margin-bottom: 30px;
+  }
+  .faq-section {
+    padding: 50px 0;
+}
+
+.faq-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 30px;
+}
+
+.accordion-item {
+    border: none;
+    background-color: transparent;
+    margin-bottom: 2px;
+}
+
+.accordion-header {
+    margin: 0;
+    position: relative;
+}
+
+.accordion-button {
+    background-color: #ee5a30;
+    color: #fff;
+    border: 1px solid #333;
+    padding: 20px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    padding-left: 40px; /* Espace pour l'icône */
+}
+
+.accordion-button:not(.collapsed) {
+    background-color:#ee5a30;
+    color: #fff;
+    box-shadow: none;
+}
+
+.accordion-button:focus {
+    box-shadow: none;
+    border-color: #333;
+}
+
+/* Cacher l'icône par défaut de bootstrap */
+.accordion-button::after {
+    display: none !important;
+}
+
+.accordion-body {
+    background-color: #000;
+    color: #ccc;
+    border: 1px solid #333;
+    border-top: none;
+    padding: 20px;
+    line-height: 1.6;
+}
+
+/* Style personnalisé pour le symbole X */
+.toggle-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+    color: #fff;
+    z-index: 10;
+    cursor: pointer;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.toggle-icon::before {
+  content: "+";
+  transition: all 0.3s ease;
+}
+.toggle-icon.opened::before {
+  content: "×";
+}
+
+.section-title-qui {
+  text-align: center;
+  font-size: 2rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-top: 60px;
+  margin-bottom: 30px;
+  position: relative;
+  color: #222;
+}
+
+.section-title-qui::after {
+  content: "";
+  display: block;
+  width: 60px;
+  height: 4px;
+  background-color: #ff4500; /* ou une couleur qui s'accorde à ta charte */
+  margin: 10px auto 0;
+  border-radius: 2px;
+}
+
+.intro-text {
+  font-family: 'Georgia', serif; /* Élégant et lisible */
+  font-size: 1.2rem;
+  line-height: 1.8; /* Espacement entre les lignes */
+  text-align: justify;
+  padding: 20px;
+  border-left: 5px solid #dc3545; /* Une touche de rouge pour le style */
+  border-radius: 10px;
+  margin-bottom: 40px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+}
+
+  

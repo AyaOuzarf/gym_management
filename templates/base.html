@@ -19,6 +19,15 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 {% load static %}
 <link rel="stylesheet" href="{% static 'css/activité_style.css' %}">
+<link rel="stylesheet" href="{% static 'css/abonnement_style.css' %}">
+<link rel="stylesheet" href="{% static 'css/qui_sommes_nous_style.css' %}">
+
+<style>
+    html {
+        scroll-behavior: smooth;
+    }
+</style>
+
 </head>
 <body>
 
@@ -26,7 +35,7 @@
     {% include 'includes/navbar.html' %}
 
     <!-- Contenu principal -->
-    <div class="{{ container_class|default:'container' }}">
+    <div class="{{ container_class|default:'container-fluid' }}">
         {% block content %}{% endblock %}
     </div>
 
@@ -37,6 +46,21 @@
     <script src="{% static 'js/jquery.min.js' %}"></script>
     <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
     <script src="{% static 'js/main.js' %}"></script>
+    <script src="/static/js/jquery-2.1.0.min.js"></script>
 
+    <!-- Bootstrap -->
+    <script src="/static/js/popper.js"></script>
+    <script src="/static/js/bootstrap.min.js"></script>
+
+    <!-- Plugins -->
+    <script src="/static/js/scrollreveal.min.js"></script>
+    <script src="/static/js/waypoints.min.js"></script>
+    <script src="/static/js/jquery.counterup.min.js"></script>
+    <script src="/static/js/imgfix.min.js"></script> 
+    <script src="/static/js/mixitup.js"></script> 
+    <script src="/static/js/accordions.js"></script>
+    
+    <!-- Global Init -->
+    <script src="/static/js/custom.js"></script>
 </body>
 </html>
