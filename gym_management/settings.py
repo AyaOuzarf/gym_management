@@ -40,6 +40,10 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
+# settings.py
+AUTH_USER_MODEL = 'users.User'  # Remplacez 'users' par le nom de votre application
+
+
 ROOT_URLCONF = 'gym_management.urls'
 
 TEMPLATES = [
@@ -126,3 +130,8 @@ STRIPE_PUBLIC_KEY = "pk_test_51RG3cb8xu7rJLwhVu6GVnMDgIpgiaZCSjks2Qk2E5IeV1hYZtO
 STRIPE_SECRET_KEY = "sk_test_51RG3cb8xu7rJLwhVKl8knbBJ7U0OR7zrlVbFX3V4sRwhoeH2i7RiVylayaDoAAZstip1tqL6XmJyNQz7W05pH7l4007hFFul1W"  
 
 AUTH_USER_MODEL = 'users.User'
+
+# Chemin pour stocker les images
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'static/media')
+

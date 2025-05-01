@@ -1,6 +1,9 @@
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin, Group, Permission
 from django.conf import settings
+from django.core.exceptions import ValidationError
+from datetime import datetime  
+from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin, Group, Permission
 
 # Définition des rôles utilisateur
 USER_ROLES = (
@@ -8,11 +11,14 @@ USER_ROLES = (
     ('coach', 'Coach'),
     ('client', 'Client'),
 )
+
+#Modele pour les Objectifs
 class Objectif(models.Model):
     id_objectif=models.BigAutoField(primary_key=True)
     titre = models.TextField()
     class Meta:
         verbose_name = "Objectif"
+
 
 
 
@@ -33,13 +39,23 @@ class UserManager(BaseUserManager):
 
 class User(AbstractBaseUser, PermissionsMixin):
     id_user = models.BigAutoField(primary_key=True)
-    date_de_naissance = models.DateField()
+    date_de_naissance = models.DateField(
+        verbose_name="Date de naissance",
+        help_text="Format: JJ/MM/AAAA"
+    )
+    
+    def clean(self):
+        if self.date_de_naissance and self.date_de_naissance.year > datetime.now().year - 10:
+            raise ValidationError("La date de naissance n'est pas valide")
+        
     login = models.CharField(max_length=255, unique=True)
     nom = models.CharField(max_length=255)
     image_profil = models.ImageField(upload_to='profile_images/', blank=True, null=True)  # Champ pour l'image
     is_staff = models.BooleanField(default=False)
     is_superuser = models.BooleanField(default=False)
     role = models.CharField(max_length=255, choices=USER_ROLES, default='client')
+    
+
 
     groups = models.ManyToManyField(Group, related_name="custom_user_groups", blank=True)
     user_permissions = models.ManyToManyField(Permission, related_name="custom_user_permissions", blank=True)
@@ -49,7 +65,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     objects = UserManager()
 
-    def _str_(self):
+    def __str__(self):
         return f"{self.nom} ({self.role})"
 
     def is_admin(self):
@@ -65,6 +81,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         verbose_name = "Utilisateur"
 
     #Models de statistique==============================================
+#Models de statistique==============================================
 class Performance_Objectif(models.Model):
     client = models.ForeignKey(User, on_delete=models.CASCADE, limit_choices_to={'role': 'client'}, related_name="performance_effectuees")
     objectif = models.ForeignKey(Objectif, on_delete=models.CASCADE, related_name="objectif_client")
@@ -78,6 +95,13 @@ class Poids(models.Model):
     date = models.DateField()
 
 # Modèle pour les équipements
+
+
+
+
+
+
+# Modèle pour les équipements===================================================
 class Equipement(models.Model):
     id_equipement = models.AutoField(primary_key=True)
     date_dachat = models.DateField()
@@ -126,6 +150,7 @@ class Seance(models.Model):
         return f"Séance {self.id_seance} - {self.date}"
 
 
+# Modèle pour les abonnements
 class Abonnement(models.Model):
     id_abonnement = models.AutoField(primary_key=True)
     prix = models.FloatField()
@@ -144,6 +169,13 @@ class Participer(models.Model):
     abonnement = models.ForeignKey(Abonnement, on_delete=models.CASCADE, related_name="participants")
     date = models.DateTimeField()
     est_actif = models.BooleanField(default=True)
+
+# Participation aux séances
+class Participer(models.Model):
+    client = models.ForeignKey(User, on_delete=models.CASCADE, limit_choices_to={'role': 'client'}, related_name="participations")
+    abonnement = models.ForeignKey(Abonnement, on_delete=models.CASCADE, related_name="participants")
+    date= models.DateTimeField()
+    est_actif=models.BooleanField(default=True)
 
 # Effectuer une séance
 class Effectuer(models.Model):
@@ -207,4 +239,5 @@ class CoursLimite(models.Model):
 # Réservations de cours
 class Reserver(models.Model):
     client = models.ForeignKey(User, on_delete=models.CASCADE, limit_choices_to={'role': 'client'}, related_name="reservations")
+    cours = models.ForeignKey(CoursLimite, on_delete=models.CASCADE, related_name="cours_reserves")
     cours = models.ForeignKey(CoursLimite, on_delete=models.CASCADE, related_name="cours_reserves")
