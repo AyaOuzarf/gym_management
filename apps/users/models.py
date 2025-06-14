@@ -128,13 +128,7 @@ class Message(models.Model):
     def __str__(self):
         return f"Message du {self.date}"
 
-# Modèle pour les absences
-class Absence(models.Model):
-    id_absence = models.AutoField(primary_key=True)
-    date = models.DateField()
 
-    def __str__(self):
-        return f"Absence {self.id_absence} - {self.date}"
 
 # Modèle des séances
 class Seance(models.Model):
@@ -144,14 +138,26 @@ class Seance(models.Model):
 
     def __str__(self):
         return f"Séance {self.id_seance} - {self.date}"
+    
+class Absence(models.Model):
+    id_absence = models.AutoField(primary_key=True)
+    client = models.ForeignKey(User, on_delete=models.CASCADE, limit_choices_to={'role': 'client'}, related_name="absences")
+    seance = models.ForeignKey(Seance, on_delete=models.CASCADE, related_name="absences")
+
+    def __str__(self):
+        return f"Absence {self.id_absence} - {self.client.nom} - {self.seance.date}"
+    
+    @property
+    def date(self):
+        return self.seance.date  # pour accéder directement via absence.date
 
 
-# Modèle pour les abonnements
 class Abonnement(models.Model):
     id_abonnement = models.AutoField(primary_key=True)
     nom_abonnement = models.CharField(max_length=255)
     prix = models.FloatField()
     type = models.CharField(max_length=255)
+    duree = models.IntegerField(help_text="Durée de l'abonnement en jours")  # Nouveau champ
 
     def __str__(self):
         return self.nom_abonnement

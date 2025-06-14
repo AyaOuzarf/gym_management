@@ -1,0 +1,307 @@
+/* Style pour la page des abonnements clients - Style gym professionnel */
+/* Variables globales */
+:root {
+    --primary-dark: rgba(139, 0, 0, 1); /* Opacité augmentée à 1 */
+    --primary-darker: rgba(80, 0, 0, 1); /* Opacité augmentée à 1 */
+    --accent-color: #ee5f3c;
+    --text-light: #ffffff;
+    --bg-content: rgba(50, 10, 10, 0.95); /* Opacité augmentée */
+    --bg-button: rgba(70, 20, 20, 0.9); /* Opacité augmentée */
+    --border-subtle: rgba(200, 80, 60, 0.2);
+    --container-bg: rgba(50, 10, 10, 0.95); /* Couleur uniforme pour les conteneurs */
+}
+
+/* Fond et conteneur principal - Corrections pour éliminer le blanc */
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: var(--primary-darker);
+    overflow-x: hidden; /* Évite les barres de défilement horizontales */
+}
+
+body {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-darker) 100%);
+    min-height: 100vh;
+    font-family: 'Poppins', sans-serif;
+    color: var(--text-light);
+    margin: 0;
+    padding: 0;
+}
+
+/* Assurez-vous que tous les conteneurs héritent du fond sombre */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--primary-darker);
+    z-index: -1;
+}
+
+.container {
+    background-color: var(--container-bg);
+    border-radius: 15px;
+    padding: 40px 30px;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border-subtle);
+    max-width: 1200px;
+    width: 100%;
+    margin: 3rem auto;
+}
+
+/* Uniformisation de tous les conteneurs et éléments de navigation */
+.container, 
+.nav-container, 
+.sidebar, 
+.table-container,
+.navigation-section,
+nav,
+aside,
+header,
+footer {
+    background-color: var(--container-bg) !important;
+}
+
+/* Titres et textes */
+h2 {
+    font-size: 2.2rem !important;
+    font-weight: 700 !important;
+    margin-bottom: 25px !important;
+    color: var(--text-light) !important;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    position: relative;
+    display: inline-block;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+h2:after {
+    content: '';
+    position: absolute;
+    width: 70%;
+    height: 3px;
+    background: var(--accent-color);
+    bottom: -10px;
+    left: 15%;
+}
+
+/* Classes utilitaires */
+.text-center {
+    text-align: center !important;
+}
+
+.text-end {
+    text-align: right !important;
+}
+
+.mb-4 {
+    margin-bottom: 1.5rem !important;
+}
+
+.mt-3 {
+    margin-top: 1rem !important;
+}
+
+.mt-4 {
+    margin-top: 1.5rem !important;
+}
+
+.mt-5 {
+    margin-top: 3rem !important;
+}
+
+/* Boutons */
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+}
+
+.btn-success {
+    background-color: #3a7563 !important;
+    border-color: #2a5548 !important;
+    color: white !important;
+}
+
+.btn-success:hover {
+    background-color: #4a8574 !important;
+    border-color: #3a7563 !important;
+}
+
+.btn-warning {
+    background-color: var(--accent-color) !important;
+    border-color: #d45432 !important;
+    color: white !important;
+}
+
+.btn-warning:hover {
+    background-color: #ff6f4c !important;
+}
+
+.btn-secondary {
+    background-color: var(--bg-button) !important;
+    border: 1px solid var(--border-subtle) !important;
+    color: white !important;
+}
+
+.btn-secondary:hover {
+    background-color: rgba(100, 30, 30, 0.9) !important; /* Opacité augmentée */
+}
+
+/* Icônes */
+.fas {
+    margin-right: 8px;
+}
+
+/* Tableau */
+.table {
+    width: 100%;
+    background-color: rgba(30, 5, 5, 0.9); /* Opacité augmentée */
+    color: var(--text-light);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 20px;
+}
+
+.table-bordered {
+    border: 1px solid var(--border-subtle);
+}
+
+.table-bordered th,
+.table-bordered td {
+    border: 1px solid var(--border-subtle);
+}
+
+.table-light {
+    background: linear-gradient(90deg, var(--primary-darker), var(--primary-dark)) !important;
+    color: var(--text-light) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.table th {
+    font-weight: 600;
+    padding: 15px 12px;
+    vertical-align: middle;
+    border-bottom: 2px solid var(--accent-color) !important;
+}
+
+.table td {
+    padding: 15px 12px;
+    vertical-align: middle;
+    border-color: rgba(200, 80, 60, 0.2) !important;
+}
+
+.align-middle {
+    vertical-align: middle !important;
+}
+
+.table-striped tbody tr:nth-of-type(odd) {
+    background-color: rgba(50, 10, 10, 0.7); /* Opacité augmentée */
+}
+
+.table-striped tbody tr:nth-of-type(even) {
+    background-color: rgba(60, 15, 15, 0.7); /* Opacité augmentée */
+}
+
+.table-striped tbody tr:hover {
+    background-color: rgba(80, 20, 20, 0.8); /* Opacité augmentée */
+}
+
+/* Texte du client en surbrillance */
+.fw-bold {
+    font-weight: bold !important;
+}
+
+.text-primary {
+    color: #ff8f70 !important;
+    font-size: 1.1rem;
+}
+
+/* Checkbox personnalisé */
+input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: var(--accent-color);
+}
+
+/* Message si aucun abonnement */
+tr td.text-center {
+    font-style: italic;
+}
+
+/* Form */
+form {
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .container {
+        padding: 30px 15px;
+        width: 95%;
+    }
+    
+    .btn {
+        padding: 8px 15px;
+        font-size: 0.9rem;
+    }
+    
+    h2 {
+        font-size: 1.8rem !important;
+    }
+    
+    .table {
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .table {
+        font-size: 0.8rem;
+    }
+    
+    .container {
+        padding: 20px 10px;
+        width: 98%;
+    }
+    
+    h2 {
+        font-size: 1.5rem !important;
+    }
+    
+    /* Table responsive */
+    .table-responsive {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .btn {
+        display: block;
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+}

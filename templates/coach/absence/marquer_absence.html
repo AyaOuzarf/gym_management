@@ -1,0 +1,36 @@
+{% extends "base2.html" %}
+
+
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+{% load static %}  <!-- Ajout de la ligne pour charger la bibliothèque static -->
+
+{% block content %}
+<html>
+    <head>
+        <!-- Ajout du fichier CSS directement dans la page -->
+        <link rel="stylesheet" href="{% static 'css/list.css' %}">
+    </head>
+</html>
+ 
+
+
+<div class="profil-container">
+    <h2 class="text-center">Marquer une Absence</h2>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <!-- Formulaire stylisé -->
+        <div class="form-group">
+            {{ form.as_p }}
+        </div>
+
+        <!-- Boutons de soumission et de retour -->
+        <div class="d-flex justify-content-between">
+            <button type="submit" class="btn btn-success">✅ Valider l'absence</button>
+            <a href="{% url 'liste_absences' %}" class="btn btn-secondary">↩️ Retour à la liste</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

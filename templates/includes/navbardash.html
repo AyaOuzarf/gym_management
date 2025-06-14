@@ -112,3 +112,38 @@
         </div>
     </div>
 </header>
+
+
+
+<header class="header-area header-sticky">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <nav class="main-nav">
+                    <!-- ***** Logo Start ***** -->
+                    <a href="{% url 'home_dashboard' %}" class="logo">Gym<em> BOUNOUAIL</em></a>
+                    <!-- ***** Logo End ***** -->
+                    <!-- ***** Menu Start ***** -->
+                    <ul class="nav">
+                        <li class="scroll-to-section"><a href="{% url 'home' %}">Abonnement</a></li>
+                        <li class="scroll-to-section"><a href="{% url 'activité' %}">Activités</a></li>
+                        <li class="scroll-to-section"><a href="{% url 'contact' %}">Qui sommes-nous?</a></li>
+                        <li class="scroll-to-section"><a href="#contact-us">Contact</a></li> 
+                        <a href="{% url 'dashboard' %}">  <!-- Affichage de l'image de profil -->
+                            {% if user.image_profil %}
+                              <img src="{{ user.image_profil.url }}" alt="Image de Profil" class="profile-image">
+                            {% else %}
+                              <img src="/media/profile_images/default.jpg" alt="Image de Profil" class="profile-image"> <!-- Image par défaut si aucune image n'est définie -->
+                            {% endif %}
+                        </a>
+                    </ul>   
+                   
+                    <a class='menu-trigger'>
+                        <span>Menu</span>
+                    </a>
+                    <!-- ***** Menu End ***** -->
+                </nav>
+            </div>
+        </div>
+    </div>
+</header>

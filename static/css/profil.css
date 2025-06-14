@@ -1,0 +1,105 @@
+/* --- Mise en page globale --- */
+body {
+    background-color: #cc0000; /* Rouge vif */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* --- Conteneur principal du profil --- */
+.profil-container {
+    background-color: rgba(255, 255, 255, 0.95); /* Blanc semi-transparent */
+    border: 2px solid #cc0000;
+    border-radius: 15px;
+    padding: 30px;
+    max-width: 800px;
+    margin: 80px auto;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+    text-align: center;
+}
+
+/* --- Titres --- */
+h2 {
+    color: #cc0000;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.card h4 {
+    color: #cc0000;
+    font-weight: bold;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 5px;
+}
+
+/* --- Carte contenant les infos --- */
+.card {
+    background-color: #ffffff;
+    border: 1px solid #e3e3e3;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+/* --- Texte des infos --- */
+.card p {
+    font-size: 16px;
+    margin: 10px 0;
+    color: #333;
+}
+
+/* --- Image de profil --- */
+.card img,
+img {
+    border-radius: 50%;
+    object-fit: cover;
+    width: 100px;
+    height: 100px;
+    margin-top: 10px;
+    border: 2px solid #cc0000;
+}
+
+/* --- Boutons --- */
+.btn-warning {
+    background-color: #cc0000;
+    border-color: #cc0000;
+    color: white;
+}
+
+.btn-warning:hover {
+    background-color: #a30000;
+    border-color: #a30000;
+}
+
+.btn-secondary {
+    background-color: #555;
+    border-color: #555;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background-color: #333;
+    border-color: #333;
+}
+form label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #cc0000; /* Rouge vif pour suivre ton thème */
+    font-size: 16px;
+}
+form input,
+form select,
+form textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 15px;
+}
