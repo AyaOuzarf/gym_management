@@ -1,0 +1,124 @@
+{% extends "base2.html" %}
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+{% load static %}  <!-- Ajout de la ligne pour charger la bibliothèque static -->
+
+{% block content %}
+<html>
+    <head>
+        <!-- Ajout du fichier CSS directement dans la page -->
+        <link rel="stylesheet" href="{% static 'css/list.css' %}">
+    </head>
+</html>
+
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">Gérer les Comptes</h2>
+
+    <!-- Liste des comptes clients -->
+    <h4 class="mt-4">Clients</h4>
+    <table class="table table-bordered table-striped">
+        <thead class="table-light">
+            <tr>
+                <th>Nom</th>
+                <th>Login</th>
+                <th>Date de naissance</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for client in clients %}
+                {% if client.id_user != request.user.id_user %}
+                <tr>
+                    <td>{{ client.nom }}</td>
+                    <td>{{ client.login }}</td>
+                    <td>{{ client.date_de_naissance }}</td>
+                    <td>
+                        <a href="{% url 'modifier_compte' client.id_user %}" class="btn btn-sm btn-warning">✏️ Modifier</a>
+                        <a href="{% url 'supprimer_compte' client.id_user %}" class="btn btn-sm btn-danger" onclick="return confirm('Supprimer ce compte ?');">🗑️ Supprimer</a>
+                    </td>
+                </tr>
+                {% endif %}
+            {% empty %}
+            <tr><td colspan="4" class="text-center">Aucun client trouvé.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Bouton pour ajouter un nouveau compte -->
+    <div class="mb-3 text-end">
+        <a href="{% url 'ajouter_compte' %}" class="btn btn-primary">➕ Ajouter un compte</a>
+    </div>
+
+    <!-- Liste des comptes coachs -->
+    <h4 class="mt-4">Coachs</h4>
+    <table class="table table-bordered table-striped">
+        <thead class="table-light">
+            <tr>
+                <th>Nom</th>
+                <th>Login</th>
+                <th>Date de naissance</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for coach in coachs %}
+                {% if coach.id_user != request.user.id_user %}
+                <tr>
+                    <td>{{ coach.nom }}</td>
+                    <td>{{ coach.login }}</td>
+                    <td>{{ coach.date_de_naissance }}</td>
+                    <td>
+                        <a href="{% url 'modifier_compte' coach.id_user %}" class="btn btn-sm btn-warning">✏️ Modifier</a>
+                        <a href="{% url 'supprimer_compte' coach.id_user %}" class="btn btn-sm btn-danger" onclick="return confirm('Supprimer ce compte ?');">🗑️ Supprimer</a>
+                    </td>
+                </tr>
+                {% endif %}
+            {% empty %}
+            <tr><td colspan="4" class="text-center">Aucun coach trouvé.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Liste des comptes admins -->
+    <h4 class="mt-4">Admins</h4>
+
+    <!-- Affichage du nom de l'admin connecté -->
+    <div class="mb-2">
+        <strong>Admin connecté :</strong> {{ request.user.nom }} ({{ request.user.login }})
+    </div>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-light">
+            <tr>
+                <th>Nom</th>
+                <th>Login</th>
+                <th>Date de naissance</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for admin in admins %}
+                {% if admin.id_user != request.user.id_user %}
+                <tr>
+                    <td>{{ admin.nom }}</td>
+                    <td>{{ admin.login }}</td>
+                    <td>{{ admin.date_de_naissance }}</td>
+                    <td>
+                        <a href="{% url 'modifier_compte' admin.id_user %}" class="btn btn-sm btn-warning">✏️ Modifier</a>
+                        <a href="{% url 'supprimer_compte' admin.id_user %}" class="btn btn-sm btn-danger" onclick="return confirm('Supprimer ce compte ?');">🗑️ Supprimer</a>
+                    </td>
+                </tr>
+                {% endif %}
+            {% empty %}
+            <tr><td colspan="4" class="text-center">Aucun autre admin trouvé.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Bouton pour retourner à la page d'administration -->
+    <div class="mt-3">
+        <a href="{% url 'home_dashboard' %}" class="btn btn-secondary">↩️ Retour au tableau de bord</a>
+    </div>
+
+</div>
+{% endblock %}

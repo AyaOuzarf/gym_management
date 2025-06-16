@@ -35,10 +35,10 @@
 
         <div class="video-overlay header-text">
             <div class="caption">
-                <h6>work harder, get stronger</h6>
-                <h2>easy with our <em>gym</em></h2>
+                <h6>travaillez plus dur, devenez plus fort</h6>
+                <h2>facile avec notre <em>salle de sport</em></h2>
                 <div class="main-button scroll-to-section">
-                    <a href="#features">Become a member</a>
+                    <a href="#features">Devenir membre</a>
                 </div>
             </div>
         </div>
@@ -65,7 +65,7 @@
                             <div class="right-content">
                                 <h4>Obtenir le poids idéal</h4>
                                 <p>Vous souhaitez atteindre votre poids idéal et adopter un mode de vie plus sain ?</p>
-                                <a href="#" class="text-button">Consulter le programme</a>
+                                
                             </div>
                         </li>
                         <li class="feature-item">
@@ -75,7 +75,7 @@
                             <div class="right-content">
                                 <h4>Perdre du poids</h4>
                                 <p>Vous désirez perdre du poids de manière efficace et durable ?</p>
-                                <a href="#" class="text-button">Consulter le programme</a>
+                                
                             </div>
                         </li>
                         <li class="feature-item">
@@ -86,7 +86,7 @@
                                 <h4>Améliorer la condition physique</h4>
                                 
                             <p>Vous voulez améliorer votre endurance, votre forme physique générale et être plus énergique au quotidien ?</p>
-                            <a href="#" class="text-button">Consulter le programme</a>
+                            
 
                         </div>
 
@@ -102,7 +102,7 @@
                             <div class="right-content">
                                 <h4>Renforcer les muscles</h4>
                                 <p>Vous cherchez à augmenter votre masse musculaire et sculpter votre silhouette ?</p>
-                                <a href="#" class="text-button">Consulter le programme</a>
+                                
                             </div>
                         </li>
                         <li class="feature-item">
@@ -112,7 +112,7 @@
                             <div class="right-content">
                                 <h4>Détente et bien-être mental</h4>
                                 <p>Vous cherchez à réduire votre stress et à améliorer votre bien-être mental ?</p>
-                                <a href="#" class="text-button">Consulter le programme</a>
+                                
                             </div>
                         </li>
                         <li class="feature-item">
@@ -122,11 +122,13 @@
                             <div class="right-content">
                                 <h4>Préparation pour un événement sportif</h4>
                                 <p>Vous préparez un marathon, une compétition ou tout autre événement sportif ? </p>
-                                <a href="#" class="text-button">Consulter le programme</a>
+                                
                             </div>
                         </li>
                     </ul>
                 </div>
+                <a href="{% url 'programme' %}" class="btn btn-primary">Consulter votre programme</a>
+
             </div>
         </div>
     </section>
@@ -138,10 +140,10 @@
             <div class="row">
                 <div class="col-lg-10 offset-lg-1">
                     <div class="cta-content">
-                        <h2>Don’t <em>think</em>, begin <em>today</em>!</h2>
-                        <p>Chez Gym BOUNOUAIL, nous offrons bien plus qu’une salle de sport ordinaire. Plongez dans un univers de convivialité et de professionnalisme, où chacun trouve sa place, quels que soient son âge, son sexe ou son niveau.</p>
+                        <h2>Ne <em>réfléchissez</em> pas, commencez <em>aujourd'hui</em> !</h2>
+                        <p>Chez Gym BOUNOUAIL, nous offrons bien plus qu'une salle de sport ordinaire. Plongez dans un univers de convivialité et de professionnalisme, où chacun trouve sa place, quels que soient son âge, son sexe ou son niveau.</p>
                         <div class="main-button scroll-to-section">
-                            <a href="#our-classes">Become a member</a>
+                            <a href="#our-classes">Devenir membre</a>
                         </div>
                     </div>
                 </div>
@@ -225,11 +227,11 @@
                 <div class="col-lg-12">
                     <div class="filters">
                         <ul class="schedule-filter">
-                            <li class="active" data-tsfilter="monday">Monday</li>
-                            <li data-tsfilter="tuesday">Tuesday</li>
-                            <li data-tsfilter="wednesday">Wednesday</li>
-                            <li data-tsfilter="thursday">Thursday</li>
-                            <li data-tsfilter="friday">Friday</li>
+                            <li class="active" data-tsfilter="monday">Lundi</li>
+                            <li data-tsfilter="tuesday">Mardi</li>
+                            <li data-tsfilter="wednesday">Mercredi</li>
+                            <li data-tsfilter="thursday">Jeudi</li>
+                            <li data-tsfilter="friday">Vendredi</li>
                         </ul>
                     </div>
                 </div>
@@ -239,26 +241,26 @@
                             <tbody>
                                 <tr>
                                     <td class="day-time">Yoga</td>
-                                    <td class="monday ts-item show" data-tsmeta="monday">10:00AM - 11:30AM</td>
-                                    <td class="tuesday ts-item" data-tsmeta="tuesday">2:00PM - 3:30PM</td>
+                                    <td class="monday ts-item show" data-tsmeta="monday">10:00 - 11:30</td>
+                                    <td class="tuesday ts-item" data-tsmeta="tuesday">14:00 - 15:30</td>
                                     <td>Coach Hamid</td>
                                 </tr>
                                 <tr>
                                     <td class="day-time">Jiu-Jitsu Brésilien</td>
-                                    <td class="friday ts-item" data-tsmeta="friday">10:00AM - 11:30AM</td>
-                                    <td class="thursday friday ts-item" data-tsmeta="thursday" data-tsmeta="friday">2:00PM - 3:30PM</td>
+                                    <td class="friday ts-item" data-tsmeta="friday">10:00 - 11:30</td>
+                                    <td class="thursday friday ts-item" data-tsmeta="thursday" data-tsmeta="friday">14:00 - 15:30</td>
                                     <td>Coach Walid</td>
                                 </tr>
                                 <tr>
                                     <td class="day-time">CrossFit</td>
-                                    <td class="tuesday ts-item" data-tsmeta="tuesday">10:00AM - 11:30AM</td>
-                                    <td class="monday ts-item show" data-tsmeta="monday">2:00PM - 3:30PM</td>
+                                    <td class="tuesday ts-item" data-tsmeta="tuesday">10:00 - 11:30</td>
+                                    <td class="monday ts-item show" data-tsmeta="monday">14:00 - 15:30</td>
                                     <td>Coach Hamid</td>
                                 </tr>
                                 <tr>
-                                    <td class="day-time">TRX (suspension training)</td>
-                                    <td class="wednesday ts-item" data-tsmeta="wednesday">10:00AM - 11:30AM</td>
-                                    <td class="friday ts-item" data-tsmeta="friday">2:00PM - 3:30PM</td>
+                                    <td class="day-time">TRX (entraînement en suspension)</td>
+                                    <td class="wednesday ts-item" data-tsmeta="wednesday">10:00 - 11:30</td>
+                                    <td class="friday ts-item" data-tsmeta="friday">14:00 - 15:30</td>
                                     <td>Coach Walid</td>
                                 </tr>
                                 
@@ -280,7 +282,7 @@
                     <div class="section-heading">
                         <h2>Types <em> D'abonnement</em></h2>
                         <img src="/static/images/line-dec.png" alt="">
-                        <p>Choisissez la formule d’abonnement qui vous convient et profitez pleinement de nos installations et cours. Sans engagement, simple et flexible !</p>
+                        <p>Choisissez la formule d'abonnement qui vous convient et profitez pleinement de nos installations et cours. Sans engagement, simple et flexible !</p>
                     </div>
                 </div>
             </div>
@@ -300,8 +302,8 @@
                           <li>✔ Vestiaires & douches</li>
                           <li>✔ Sans engagement</li>
                         </ul>
-                        <a href="#" class="btn btn-outline-dark w-75">En savoir plus</a>
-                      </div>
+                        <a href="{% url 'rediriger_abonnement' %}?type=essentielle" class="btn btn-outline-dark w-75">En savoir plus</a>
+                    </div>
                     </div>
                   </div>
                   
@@ -315,12 +317,12 @@
                         <p class="text-muted small mb-3">
                             Un bon équilibre entre liberté et accompagnement pour progresser efficacement.                        </p>
                         <ul class="list-unstyled text-start mb-4 px-4">
-                          <li>✔ Tout l’accès Essentielle</li>
+                          <li>✔ Tout l'accès Essentielle</li>
                           <li>✔ 2 cours collectifs par semaine</li>
                           <li>✔ Accès matin & soir</li>
                         </ul>
-                        <a href="#" class="btn btn-outline-dark w-75">En savoir plus</a>
-                      </div>
+                        <a href="{% url 'rediriger_abonnement' %}?type=plus" class="btn btn-outline-dark w-75">En savoir plus</a>
+                    </div>
                     </div>
                   </div>
                   
@@ -340,8 +342,8 @@
                           <li>✔ Coaching personnalisé 1x/mois</li>
                           <li>✔ Réductions en boutique</li>
                         </ul>
-                        <a href="#" class="btn btn-outline-dark w-75">En savoir plus</a>
-                      </div>
+                        <a href="{% url 'rediriger_abonnement' %}?type=premium" class="btn btn-outline-dark w-75">En savoir plus</a>
+                    </div>
                     </div>
                   </div>
                   
@@ -361,21 +363,22 @@
                 </div>
                 <div class="col-lg-6 col-md-6 col-xs-12">
                     <div class="contact-form">
-                        <form id="contact" action="" method="post">
-                          <div class="row">
+                        <form id="contact" action="{% url 'envoyer_message' %}" method="post">
+                            {% csrf_token %}                          
+                            <div class="row">
                             <div class="col-md-6 col-sm-12">
                               <fieldset>
-                                <input name="name" type="text" id="name" placeholder="Your Name*" required="">
+                                <input name="name" type="text" id="name" placeholder="Votre nom*" required="">
                               </fieldset>
                             </div>
                             <div class="col-md-6 col-sm-12">
                               <fieldset>
-                                <input name="email" type="text" id="email" pattern="[^ @]*@[^ @]*" placeholder="Your Email*" required="">
+                                <input name="email" type="text" id="email" pattern="[^ @]*@[^ @]*" placeholder="Votre email*" required="">
                               </fieldset>
                             </div>
                             <div class="col-md-12 col-sm-12">
                               <fieldset>
-                                <input name="subject" type="text" id="subject" placeholder="Subject">
+                                <input name="subject" type="text" id="subject" placeholder="Sujet">
                               </fieldset>
                             </div>
                             <div class="col-lg-12">
@@ -385,7 +388,7 @@
                             </div>
                             <div class="col-lg-12">
                               <fieldset>
-                                <button type="submit" id="form-submit" class="main-button">Send Message</button>
+                                <button type="submit" id="form-submit" class="main-button">Envoyer le message</button>
                               </fieldset>
                             </div>
                           </div>
@@ -405,3 +408,5 @@
 
 
 {% endblock %}
+
+

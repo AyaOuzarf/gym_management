@@ -14,6 +14,7 @@ from .models import Abonnement, Objectif, Participer, Performance_Objectif  # im
 from django.urls import reverse
 from django.http import JsonResponse
 from .models import CoursLimite, Reserver
+
 from datetime import date, timedelta
 from django.views.decorators.csrf import csrf_exempt
 
@@ -25,6 +26,208 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from .models import *
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
+from .models import User
+ # Tu peux créer ce formulaire ensuite
+from .forms import UserCreateForm
+from .forms import UserUpdateForm
+from .forms import AbonnementForm
+
+from django.shortcuts import render, redirect
+from django.contrib.auth.decorators import login_required
+from .forms import AbsenceForm
+from .models import Absence
+
+################ wahiba ##########
+
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, get_object_or_404
+from .models import Programme, Performance_Objectif
+
+from .form_mssg import MessageForm 
+
+ 
+
+from .models import PrivateMessage  # et non Message
+
+from .models import Message
+from datetime import date
+
+
+
+from django.contrib import messages
+
+@login_required(login_url='login')
+def envoyer_message(request):
+    if request.method == 'POST':
+        contenu = request.POST.get('message')
+        objectif = request.POST.get('subject')
+        client = request.user  # L'utilisateur connecté
+
+        # Création d'un nouveau message
+        Message.objects.create(
+            contenu=contenu,
+            date=date.today(),
+            objectif=objectif,
+            client=client
+        )
+
+        # Ajouter le message de succès
+        messages.success(request, "Votre message a été envoyé avec succès !")
+
+        return redirect('home_dashboard')  # redirige vers la même vue où le message sera affiché
+
+
+from django.contrib.auth import get_user_model
+User = get_user_model()
+
+
+from django.contrib import messages
+@login_required(login_url='login')
+def contacter_coach(request):
+    try:
+        coach = User.objects.get(id_user=10, role='coach')  
+    except User.DoesNotExist:
+        coach = None
+
+    return render(request, 'gym_management/contacter_coach.html', {
+        'coach': coach
+    })
+
+@login_required(login_url='login')
+def send_message(request):
+    receiver_user = None
+
+    if request.method == 'POST':
+        form = MessageForm(request.POST)
+        receiver_id = request.POST.get('receiver_id')
+
+        if receiver_id:
+            receiver_user = get_object_or_404(User, id_user=receiver_id, role='coach')
+
+        if form.is_valid() and receiver_user:
+            message = form.save(commit=False)
+            message.sender = request.user
+            message.receiver = receiver_user
+            message.save()
+
+            #  message flash
+            messages.success(request, "Votre message a été envoyé au coach avec succès.")
+            return redirect(request.path + f"?to={receiver_id}")  # recharge la page
+        else:
+            print(" Formulaire invalide ou destinataire introuvable")
+
+    else:
+        coach_id = request.GET.get('to')
+        if coach_id:
+            try:
+                receiver_user = User.objects.get(id_user=coach_id, role='coach')
+            except User.DoesNotExist:
+                pass
+
+        form = MessageForm()
+
+    return render(request, 'gym_management/send_message.html', {
+        'form': form,
+        'receiver_user': receiver_user
+    })
+
+
+ 
+from django.utils import timezone
+from django.utils import timezone
+
+@login_required(login_url='login')
+def chat(request, user_id):
+    other_user = get_object_or_404(User, id_user=user_id)
+
+    messages_list = PrivateMessage.objects.filter(
+        models.Q(sender=request.user, receiver=other_user) |
+        models.Q(sender=other_user, receiver=request.user)
+    ).order_by('timestamp')
+
+    if request.method == 'POST':
+        content = request.POST.get('content')
+        if content:
+            message = PrivateMessage.objects.create(
+                sender=request.user,
+                receiver=other_user,
+                subject="Message privé",
+                content=content
+            )
+
+            # 🔔 Créer la notification
+            notification = Notification.objects.create(
+                contenu=f"Nouveau message de {request.user.nom}",
+                date=timezone.now().date(),
+                source=request.user.role
+            )
+
+            # 📥 Créer l’entrée dans Recevoir
+            if other_user.role == 'client':  # sécurité : s'assurer que le destinataire est bien un client
+                Recevoir.objects.create(
+                    client=other_user,
+                    notification=notification
+                )
+
+            return redirect('chat', user_id=other_user.id_user)
+
+    return render(request, 'gym_management/chat.html', {
+        'other_user': other_user,
+        'messages': messages_list
+    })
+
+
+
+
+@login_required(login_url='login')
+def coach_messages(request):
+    # Récupère les clients avec lesquels le coach a échangé
+    clients_ids = PrivateMessage.objects.filter(receiver=request.user).values_list('sender', flat=True).distinct()
+    clients = User.objects.filter(id_user__in=clients_ids)
+
+    return render(request, 'gym_management/coach_messages.html', {
+        'clients': clients,
+    })
+
+
+@login_required(login_url='login')
+def get_chat_messages(request, client_id):
+    client = get_object_or_404(User, id_user=client_id)
+    messages = PrivateMessage.objects.filter(
+        models.Q(sender=request.user, receiver=client) |
+        models.Q(sender=client, receiver=request.user)
+    ).order_by('timestamp')
+    return render(request, 'gym_management/chat_partial.html', {
+        'messages': messages,
+        'client': client
+    })
+
+@login_required(login_url='login')
+def programme(request):
+    if request.user.role != 'client':
+        return redirect('home')
+
+    performance = Performance_Objectif.objects.filter(client=request.user).last()
+    if not performance:
+        return render(request, 'gym_management/programme_non_defini.html')
+
+    objectif = performance.objectif
+    programme = Programme.objects.filter(objectif=objectif).first()
+    if not programme:
+        return render(request, 'gym_management/programme_non_defini.html')
+
+    # Récupération sécurisée du coach lié au programme
+    coach_user = User.objects.filter(pk=programme.coach_id).first()  # 🔁 CHANGÉ ICI
+
+    print("Programme récupéré :", programme)
+    print("Coach lié au programme :", coach_user)
+    print("🧠 programme.coach_id =", programme.coach_id)
+
+    return render(request, 'gym_management/programme.html', {
+        'programme': programme,
+        'coach': coach_user  # 👈 coach transmis au template
+    })
+
 from django.contrib import messages
 # ==============================
 # 🌍 VUES GÉNÉRALES
@@ -98,6 +301,9 @@ def activité(request):
 
 def qui_sommes_nous(request):
     return render(request, 'gym_management/qui_sommes_nous.html') #wahiba
+
+def programme_non_defini(request):
+    return render(request, 'gym_management/programme_non_defini.html') #wahiba
 
 
 
@@ -201,6 +407,17 @@ def register(request):
 
 
 # Vue pour la connexion
+@login_required
+def home_dashboard(request):
+    user=request.user
+    
+    if user.is_admin():
+        return render(request, 'admin1/admin_dashboard.html',{'user':user})  # Assurez-vous que cette vue existe
+    elif user.is_coach():
+        return render(request, 'coach/coach_dashboard.html',{'user':user})  # Assurez-vous que cette vue existe
+    else :
+        print({"client connecte"})
+        return render(request, 'users/home_dash.html',{'user':user})  # Assurez-vous que cette vue existe
 
 @csrf_exempt
 def login_view(request):
@@ -271,11 +488,22 @@ def user_dashboard(request):
 from django.urls import reverse
 from django.http import JsonResponse
 
+@login_required(login_url='login')
 def abonnement(request):
+    type_abonnement_initial = request.GET.get('type') or request.session.pop('type_abonnement_redirect', None)
+
     if request.method == "POST":
         type_abonnement = request.POST.get("type_abonnement")
-        duree = request.POST.get("duree")
+        dure_abonn = request.POST.get("dure_abonn")
         mode_paiement = request.POST.get("paiement")
+
+        duree=0
+        if dure_abonn == "1 mois":
+            duree = 30
+        elif dure_abonn == "6 mois":
+            duree = 210
+        elif dure_abonn == "1 an":
+            duree = 425
 
         prix = 0
         if type_abonnement == "essentielle":
@@ -285,54 +513,50 @@ def abonnement(request):
         elif type_abonnement == "premium":
             prix = 400
 
+        client = request.user  # Utilisateur connecté
+
         if mode_paiement == "presentiel":
-            # Paiement sur place -> On crée immédiatement l'abonnement et la participation
-
-            if request.user.is_authenticated and request.user.role == 'client':
-                client = request.user
-            else:
-                try:
-                    client = User.objects.get(username="wahiba")
-                except User.DoesNotExist:
-                    client = User.objects.create_user(
-                        username="wahiba",
-                        password="wahiba0000",
-                        role="client",
-                        nom="Wahiba",
-                        date_de_naissance="2000-01-01"
-                    )
-
+            # Paiement sur place → Créer immédiatement l'abonnement et la participation
             abonnement = Abonnement.objects.create(
                 prix=prix,
                 type=type_abonnement,
                 duree=duree
             )
 
-            participer = Participer.objects.create(
+            Participer.objects.create(
                 client=client,
                 abonnement=abonnement,
                 date=timezone.now(),
-                est_actif=True
+                est_actif=False
             )
 
             messages.info(request, "Veuillez vous présenter pour compléter le paiement.")
-            return redirect('success')
+            return redirect('abonnement')
 
         elif mode_paiement == "carte":
-            # Paiement par carte -> Rediriger vers Stripe
-
+            # Paiement par carte → Redirection vers Stripe
             request.session['type_abonnement'] = type_abonnement
             request.session['duree'] = duree
             request.session['prix'] = prix
-
-            return redirect('checkout')  # on envoie vers la page avec bouton Stripe
+            return redirect('checkout')
 
         else:
             messages.error(request, "Mode de paiement inconnu.")
             return redirect('abonnement')
 
-    return render(request, 'gym_management/abonnement.html')
+    return render(request, 'gym_management/abonnement.html', {
+        'type_abonnement_initial': type_abonnement_initial
+    })
 
+def rediriger_abonnement(request):
+    type_abonnement = request.GET.get('type', '')
+
+    if not request.user.is_authenticated:
+        # Sauvegarde le choix temporairement
+        request.session['type_abonnement_redirect'] = type_abonnement
+        return redirect('login')  # Redirige vers la page de connexion
+
+    return redirect(f'/abonnement/?type={type_abonnement}')  # Redirige vers l’abonnement avec préselection
 
 # Dictionnaire des disponibilités
 DISPONIBILITES = {
@@ -344,11 +568,17 @@ DISPONIBILITES = {
 
 from django.contrib.auth.hashers import make_password  # pour hasher le mot de passe
 
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from datetime import date, timedelta
+from django.shortcuts import render, redirect
+
+@login_required(login_url='login')
 def réservation(request):
     if request.method == 'POST':
         course = request.POST.get('course')
         day = request.POST.get('day')
-        
+
         # Vérifier si le cours est bien disponible ce jour-là
         if course not in DISPONIBILITES or day not in DISPONIBILITES[course]:
             messages.error(request, "Ce cours n'est pas disponible ce jour-là.")
@@ -364,40 +594,28 @@ def réservation(request):
         # Récupérer ou créer le CoursLimite pour cette date
         cours_limite, created = CoursLimite.objects.get_or_create(date=next_date)
 
-        # Vérifier si l'utilisateur est authentifié et a le rôle "client"
-        if request.user.is_authenticated and getattr(request.user, 'role', None) == 'client':
-            client = request.user
-        else:
-            # Créer un utilisateur "wahiba" si besoin
-            client, created = User.objects.get_or_create(
-                username="wahiba",
-                defaults={
-                    'password': make_password('wahiba0000'),  # mot de passe hashé !
-                    'role': 'client',
-                    'nom': 'Wahiba',
-                    'date_de_naissance': '2000-01-01',
-                }
-            )
+        client = request.user
 
-        # Maintenant que le client est sûr, on peut ajouter
-        if client.id is not None:
-            if len(cours_limite.get_liste_principale()) < 20:
-                cours_limite.add_to_liste_principale(client.id)
+        # Ajouter à la liste principale ou d'attente
+        if client.pk is not None:
+            if len(cours_limite.get_liste_principale()) < 3:
+                cours_limite.add_to_liste_principale(client.pk)
                 messages.success(request, "Votre réservation a été confirmée dans la liste principale.")
             else:
-                cours_limite.add_to_liste_attente(client.id)
+                cours_limite.add_to_liste_attente(client.pk)
                 messages.info(request, "La liste principale est complète. Vous avez été ajouté à la liste d'attente.")
-            
-            cours_limite.save()  # penser à sauvegarder après modification !
+
+            cours_limite.save()
 
             # Créer la réservation
             Reserver.objects.create(client=client, cours=cours_limite)
         else:
-            messages.error(request, "Erreur : impossible de récupérer votre identifiant utilisateur.")
-        
+            messages.error(request, "Erreur : utilisateur non valide.")
+
         return redirect('réservation')
 
     return render(request, 'gym_management/réservation.html')
+
 def client_dashboard(request):
     user = request.user  # Client connecté
 
@@ -528,3 +746,208 @@ def tableau_de_bord(request):
         "objectifs": objectifs,
         "seances": seances
     })
+
+
+##########################################################################################
+    #Aya OUZARF (Admin)
+##########################################################################################
+from django.shortcuts import render, redirect
+from .models import User, Participer, Abonnement
+
+def lister_clients_abonnements(request):
+    # Si le formulaire est soumis (POST), on met à jour les statuts
+    if request.method == 'POST':
+        participations = Participer.objects.all()
+        for participation in participations:
+            checkbox_name = f"participation_{participation.id}"
+            participation.est_actif = checkbox_name in request.POST
+            participation.save()
+        return redirect('lister_clients_abonnements')
+
+    # Sinon (GET), on prépare les données pour l'affichage
+    clients = User.objects.filter(role='client')
+    clients_abonnements = []
+
+    for client in clients:
+        participations = Participer.objects.filter(client=client)
+        abonnements_details = []
+
+        for participation in participations:
+            abonnement = participation.abonnement
+            abonnements_details.append({
+                'abonnement_nom': abonnement.nom_abonnement,
+                'abonnement_prix': abonnement.prix,
+                'abonnement_type': abonnement.type,
+                'abonnement_duree': abonnement.duree,
+                'participation_date': participation.date,
+                'est_actif': participation.est_actif,
+                'participation_id': participation.id 
+            })
+
+        clients_abonnements.append({
+            'client': client,
+            'abonnements': abonnements_details
+        })
+
+    return render(request, 'admin1/abonnements_client/liste.html', {'clients_abonnements': clients_abonnements})
+
+
+# views.py
+from django.shortcuts import render, redirect, get_object_or_404
+from .models import Abonnement
+from .forms import AbonnementForm
+
+# Afficher tous les abonnements
+def gerer_abonnements(request):
+    abonnements = Abonnement.objects.all()
+    return render(request, 'admin1/abonnements_client/gerer_abonnements.html', {'abonnements': abonnements})
+
+# Ajouter un abonnement
+def ajouter_abonnement(request):
+    if request.method == 'POST':
+        form = AbonnementForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('gerer_abonnements')
+    else:
+        form = AbonnementForm()
+    return render(request, 'admin1/abonnements_client/ajouter_modifier_abonnement.html', {'form': form, 'titre': 'Ajouter un abonnement'})
+
+# Modifier un abonnement
+def modifier_abonnement(request, id_abonnement):
+    abonnement = get_object_or_404(Abonnement, id_abonnement=id_abonnement)
+    if request.method == 'POST':
+        form = AbonnementForm(request.POST, instance=abonnement)
+        if form.is_valid():
+            form.save()
+            return redirect('gerer_abonnements')
+    else:
+        form = AbonnementForm(instance=abonnement)
+    return render(request, 'admin1/abonnements_client/ajouter_modifier_abonnement.html', {'form': form, 'titre': 'Modifier l\'abonnement'})
+
+from django.shortcuts import render, get_object_or_404, redirect
+from .models import Abonnement  # importe ton modèle Abonnement
+
+def supprimer_abonnement(request, id_abonnement):
+    abonnement = get_object_or_404(Abonnement, id_abonnement=id_abonnement)
+
+    if request.method == 'POST':
+        abonnement.delete()
+        return redirect('gerer_abonnements')  # nom de l’URL de redirection
+
+    return render(request, 'admin1/abonnements_client/supprimer_abonnement.html', {'abonnement': abonnement})
+
+#////////////////////////////////////////////////////////////////////////////////
+
+def gerer_comptes(request):
+    clients = User.objects.filter(role='client')
+    coachs = User.objects.filter(role='coach')
+    admins = User.objects.filter(role='admin')
+    return render(request, 'admin1/comptes/liste.html', {
+        'clients': clients,
+        'coachs': coachs,
+        'admins': admins,
+    })
+
+
+
+def ajouter_compte(request):
+    if request.method == 'POST':
+        form = UserCreateForm(request.POST, request.FILES)
+
+        if form.is_valid():
+            form.save()
+            return redirect('gerer_comptes')
+    else:
+        form = UserCreateForm()
+
+    return render(request, 'admin1/comptes/ajouter_modifier_compte.html', {'form': form, 'titre': 'Ajouter un compte'})
+
+
+def modifier_compte(request, id_user):
+    utilisateur = get_object_or_404(User, id_user=id_user)
+    if request.method == 'POST':
+        form = UserUpdateForm(request.POST, request.FILES, instance=utilisateur)
+        if form.is_valid():
+            form.save()
+            return redirect('gerer_comptes')
+    else:
+        form = UserUpdateForm(instance=utilisateur)
+    return render(request, 'admin1/comptes/ajouter_modifier_compte.html', {'form': form, 'titre': 'Modifier le compte'})
+
+
+def supprimer_compte(request, id_user):
+    utilisateur = get_object_or_404(User, id_user=id_user)
+    if request.method == 'POST':
+        utilisateur.delete()
+        return redirect('gerer_comptes')
+    return render(request, 'admin1/comptes/supprimer_compte.html', {'utilisateur': utilisateur})
+
+
+def profil_view(request):
+    # Récupérer l'utilisateur connecté
+    user = request.user
+    return render(request, 'admin1/profil/myprofil.html', {'user': user})
+
+@login_required
+def modifier_profil(request):
+    user = request.user
+    if request.method == "POST":
+        form = UserUpdateForm(request.POST, request.FILES, instance=user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Votre profil a été mis à jour avec succès.")
+            return redirect('login')  # 🔁 Redirige vers la page de connexi
+    else:
+        form = UserUpdateForm(instance=user)
+    return render(request, 'admin1/profil/modifier_profil.html', {'form': form})
+
+##########################################################################################
+    #Aya OUZARF (Coach)
+##########################################################################################
+
+from django.contrib import messages
+from django.shortcuts import render, redirect
+
+def profil_view_coach(request):
+    # Récupérer l'utilisateur connecté
+    user = request.user
+    return render(request, 'coach/profil/myprofil.html', {'user': user})
+
+
+from django.contrib.auth.decorators import login_required
+
+@login_required
+def modifier_profil_coach(request):
+    user = request.user
+    if request.method == "POST":
+        form = UserUpdateForm(request.POST, request.FILES, instance=user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Votre profil a été mis à jour avec succès. Veuillez vous reconnecter.")
+            return redirect('login')  # 🔁 Redirige vers la page de connexion
+    else:
+        form = UserUpdateForm(instance=user)
+    return render(request, 'coach/profil/modifier_profil.html', {'form': form})
+
+# Vue pour lister toutes les absences
+
+def liste_absences(request):
+    absences = Absence.objects.select_related('client', 'seance').all().order_by('-seance__date')  # Tri par la date de la séance
+    return render(request, 'coach/absence/liste_absences.html', {'absences': absences})
+
+# Vue pour marquer une nouvelle absence
+
+def marquer_absence(request):
+    if request.method == 'POST':
+        form = AbsenceForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('liste_absences')
+    else:
+        form = AbsenceForm()
+    
+    return render(request, 'coach/absence/marquer_absence.html', {'form': form})
+    return render(request, 'client/client_profile.html', {'client': client})
+
+#===================================================

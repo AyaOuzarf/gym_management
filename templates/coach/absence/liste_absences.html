@@ -1,0 +1,51 @@
+{% extends "base2.html" %}
+
+
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+{% load static %}
+
+{% block content %}
+<html>
+<head>
+    <link rel="stylesheet" href="{% static 'css/list.css' %}">
+</head>
+</html>
+
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">Liste des Absences</h2>
+
+    <!-- Bouton vers marquer une absence -->
+    <div class="mb-3 text-end">
+        <a href="{% url 'marquer_absence' %}" class="btn btn-primary">➕ Marquer une absence</a>
+    </div>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-light">
+            <tr>
+                
+                <th>Date</th>
+                <th>Client</th>
+                <th>Séance</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for absence in absences %}
+            <tr>
+                
+                <td>{{ absence.seance.date }}</td>
+                <td>{{ absence.client.nom }}</td>
+                <td>{{ absence.seance.objectif }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center">Aucune absence enregistrée.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Bouton pour retourner au tableau de bord -->
+    <div class="mt-3">
+        <a href="{% url 'home_dashboard' %}" class="btn btn-secondary">↩️ Retour au tableau de bord</a>
+    </div>
+</div>
+{% endblock %}

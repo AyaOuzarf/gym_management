@@ -1,0 +1,58 @@
+
+{% block content %}
+<style>
+  .coach-card {
+    background: white;
+    border-radius: 20px;
+    max-width: 500px;
+    margin: 100px auto;
+    padding: 30px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    text-align: center;
+  }
+
+  .coach-card img {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 15px;
+  }
+
+  .coach-card h2 {
+    color: #e43e1f;
+    margin-bottom: 10px;
+  }
+
+  .coach-card p {
+    color: #555;
+  }
+
+  .btn-message {
+    margin-top: 20px;
+    background-color: #e43e1f;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 10px;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.3s;
+  }
+
+  .btn-message:hover {
+    background-color: #c73213;
+  }
+</style>
+
+<div class="coach-card">
+  {% if coach %}
+    <img src="{{ coach.image_profil.url }}" alt="Coach">
+    <h2>{{ coach.first_nom }}</h2>
+    <p>Email : {{ coach.login }}</p>
+    <p>Contactez ce coach pour plus d'informations ou pour demander un programme personnalisé.</p>
+    <a href="{% url 'chat' coach.id_user %}" class="btn-message">Envoyer un message</a>
+  {% else %}
+    <p style="color:red;">Aucun coach n’a été trouvé.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Messagerie Coach</title>
+  <style>
+    body { font-family: Arial; background: #f0f0f0; }
+    .container { display: flex; max-width: 1000px; margin: auto; background: white; border-radius: 10px; overflow: hidden; }
+    .client-list { width: 30%; border-right: 1px solid #ccc; padding: 10px; }
+    .client { display: flex; align-items: center; cursor: pointer; padding: 8px; border-bottom: 1px solid #eee; }
+    .client img { width: 40px; height: 40px; border-radius: 50%; margin-right: 10px; }
+    .chat-area { flex-grow: 1; padding: 10px; position: relative; }
+    .messages { max-height: 400px; overflow-y: auto; margin-bottom: 10px; }
+    .message-wrapper { margin-bottom: 10px; max-width: 70%; }
+    .sent { margin-left: auto; text-align: right; background: #f24628; color: white; padding: 10px; border-radius: 10px; }
+    .received { background: #ddd; padding: 10px; border-radius: 10px; }
+  </style>
+  <script>
+    function loadChat(clientId) {
+      fetch(`/get_chat_messages/${clientId}/`)
+        .then(response => response.text())
+        .then(html => {
+          document.getElementById("chat-content").innerHTML = html;
+        });
+    }
+  </script>
+</head>
+<body>
+
+  <div class="container">
+    <div class="client-list">
+      <h3>Clients</h3>
+      {% for client in clients %}
+        <div class="client" onclick="loadChat({{ client.id_user }})">
+          <img src="{{ client.image_profil.url }}" alt="">
+          <span>{{ client.nom }}</span>
+        </div>
+      {% empty %}
+        <p>Aucun message reçu.</p>
+      {% endfor %}
+    </div>
+
+    <div class="chat-area" id="chat-content">
+      <p>Sélectionnez un client pour voir la discussion.</p>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,104 @@
+{% block content %}
+<style>
+    body {
+        padding: 2rem;
+        font-family: 'Segoe UI', sans-serif;
+        background: url('/static/images/programme.png') no-repeat center center fixed;
+        background-size: cover;
+    }
+
+    .container, .container * {
+        color: white !important;
+    }
+
+    .btn-accent-outline {
+        color: #f24628 !important;
+        border: 1px solid #f24628 !important;
+        background-color: transparent !important;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-accent-outline:hover {
+        background-color: #f24628 !important;
+        color: white !important;
+    }
+    
+    .text-accent {
+        color: #f24628 !important;
+    }
+
+    .btn-accent-outline {
+        color: #f24628;
+        border: 1px solid #f24628;
+        background: transparent;
+    }
+
+    .btn-accent-outline:hover {
+        background-color: #f24628;
+        color: white;
+    }
+
+    .coach-card-custom {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-radius: 10px;
+        text-align: center;
+        padding: 1rem;
+        width: 200px;
+        color: white;
+    }
+
+    .coach-card-custom img {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        margin-bottom: 0.5rem;
+    }
+
+    .coach-card-custom h5 {
+        margin-top: 0.5rem;
+        font-size: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .coach-card-custom {
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto 1rem auto;
+        }
+    }
+</style>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<div class="container py-4">
+    {% if coach %}
+    <div class="d-flex justify-content-end mb-4">
+        <div class="coach-card-custom">
+            <h6 class="text-uppercase text-accent fw-bold">Votre coach</h6>
+            <img src="{{ coach.image_profil.url }}" alt="Coach">
+            <h5>{{ coach.nom }}</h5>
+            <p class="mb-1">{{ coach.email }}</p>
+            <a href="{% url 'chat' coach.id_user %}" class="btn btn-accent-outline btn-sm mt-1">
+
+                <i class="fa-solid fa-envelope"></i> Contacter
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="text-center mb-5">
+        <h2 class="text-accent">Programme pour objectif : {{ programme.objectif.titre }}</h2>
+        <p><strong>Description générale :</strong> {{ programme.description }}</p>
+        <p><strong>Nombre de repas/jour :</strong> {{ programme.repas_par_jour }}</p>
+    </div>
+
+    <div>
+        <h4 class="text-accent">Plan Nutritionnel :</h4>
+        <div>{{ programme.plan_nutrition|safe }}</div>
+    </div>
+</div>
+{% endblock %}

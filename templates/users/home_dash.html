@@ -6,6 +6,34 @@
 
 
 {% block content %}  
+{% if messages %}
+<div class="modal fade show" id="messageModal" tabindex="-1" style="display: block;" aria-modal="true" role="dialog">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title">Succès</h5>
+      </div>
+      <div class="modal-body">
+        {% for message in messages %}
+          <div class="alert alert-success mb-0">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+      <div class="modal-footer">
+        <a href="{% url 'home_dashboard' %}" class="btn btn-success">Ok</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Redirection automatique après 4 secondes
+  setTimeout(() => {
+    window.location.href = "{% url 'home_dashboard' %}";
+  }, 4000);
+</script>
+{% endif %}
 
 
 
@@ -65,7 +93,6 @@
                             <div class="right-content">
                                 <h4>Obtenir le poids idéal</h4>
                                 <p>Vous souhaitez atteindre votre poids idéal et adopter un mode de vie plus sain ?</p>
-                                <a href="#" class="text-button">Consulter le programme</a>
                             </div>
                         </li>
                         <li class="feature-item">
@@ -75,7 +102,6 @@
                             <div class="right-content">
                                 <h4>Perdre du poids</h4>
                                 <p>Vous désirez perdre du poids de manière efficace et durable ?</p>
-                                <a href="#" class="text-button">Consulter le programme</a>
                             </div>
                         </li>
                         <li class="feature-item">
@@ -86,7 +112,6 @@
                                 <h4>Améliorer la condition physique</h4>
                                 
                             <p>Vous voulez améliorer votre endurance, votre forme physique générale et être plus énergique au quotidien ?</p>
-                            <a href="#" class="text-button">Consulter le programme</a>
 
                         </div>
 
@@ -102,7 +127,6 @@
                             <div class="right-content">
                                 <h4>Renforcer les muscles</h4>
                                 <p>Vous cherchez à augmenter votre masse musculaire et sculpter votre silhouette ?</p>
-                                <a href="#" class="text-button">Consulter le programme</a>
                             </div>
                         </li>
                         <li class="feature-item">
@@ -112,7 +136,6 @@
                             <div class="right-content">
                                 <h4>Détente et bien-être mental</h4>
                                 <p>Vous cherchez à réduire votre stress et à améliorer votre bien-être mental ?</p>
-                                <a href="#" class="text-button">Consulter le programme</a>
                             </div>
                         </li>
                         <li class="feature-item">
@@ -122,11 +145,12 @@
                             <div class="right-content">
                                 <h4>Préparation pour un événement sportif</h4>
                                 <p>Vous préparez un marathon, une compétition ou tout autre événement sportif ? </p>
-                                <a href="#" class="text-button">Consulter le programme</a>
                             </div>
                         </li>
                     </ul>
                 </div>
+                <a href="{% url 'programme' %}" class="btn btn-primary">Consulter votre programme</a>
+
             </div>
         </div>
     </section>
@@ -179,7 +203,6 @@
                     <h4>Musculation</h4>
                     <p>Explorez nos cours de musculation, conçus pour sculpter votre corps et renforcer vos muscles grâce à des séances ciblées et personnalisées, encadrées par nos coachs experts pour des résultats visibles et durables.</p>
                     <div class="main-button">
-                        <a href="#">Voir le cours</a>
                     </div>
                   </article>
                   <article id='tabs-2'>
@@ -187,7 +210,6 @@
                     <h4>Cardio</h4>
                     <p>Rejoignez nos séances de cardio pour améliorer votre endurance, brûler des calories et renforcer votre cœur. Nos cours dynamiques sont adaptés à tous les niveaux et vous permettent de vous dépasser tout en vous amusant.</p>
                     <div class="main-button">
-                        <a href="#">Voir le cours</a>
                     </div>
                   </article>
                   <article id='tabs-3'>
@@ -195,7 +217,6 @@
                     <h4>Boxe</h4>
                     <p>Apprenez les techniques de boxe tout en renforçant votre corps. Nos cours de boxe offrent un excellent moyen de développer votre force, votre coordination et de libérer le stress.</p>
                     <div class="main-button">
-                        <a href="#">Voir le cours</a>
                     </div>
                   </article>
                   <article id='tabs-4'>
@@ -203,7 +224,6 @@
                     <h4>CrossFit</h4>
                     <p>Relevez le défi avec nos séances de CrossFit, un entraînement intense qui combine force, endurance et agilité. Nos coachs vous aideront à atteindre vos objectifs de performance, tout en garantissant une progression adaptée à votre niveau.</p>
                     <div class="main-button">
-                        <a href="#">Voir le cours</a>
                     </div>
                   </article>
                 </section>
@@ -303,7 +323,7 @@
                           <li>✔ Vestiaires & douches</li>
                           <li>✔ Sans engagement</li>
                         </ul>
-                        <a href="#" class="btn btn-outline-dark w-75">En savoir plus</a>
+                        <a href="{% url 'rediriger_abonnement' %}?type=essentielle" class="btn btn-outline-dark w-75">En savoir plus</a>
                       </div>
                     </div>
                   </div>
@@ -322,7 +342,7 @@
                           <li>✔ 2 cours collectifs par semaine</li>
                           <li>✔ Accès matin & soir</li>
                         </ul>
-                        <a href="#" class="btn btn-outline-dark w-75">En savoir plus</a>
+                        <a href="{% url 'rediriger_abonnement' %}?type=plus" class="btn btn-outline-dark w-75">En savoir plus</a>
                       </div>
                     </div>
                   </div>
@@ -343,7 +363,7 @@
                           <li>✔ Coaching personnalisé 1x/mois</li>
                           <li>✔ Réductions en boutique</li>
                         </ul>
-                        <a href="#" class="btn btn-outline-dark w-75">En savoir plus</a>
+                        <a href="{% url 'rediriger_abonnement' %}?type=premium" class="btn btn-outline-dark w-75">En savoir plus</a>
                       </div>
                     </div>
                   </div>
@@ -364,7 +384,8 @@
                 </div>
                 <div class="col-lg-6 col-md-6 col-xs-12">
                     <div class="contact-form">
-                        <form id="contact" action="" method="post">
+                        <form id="contact" action="{% url 'envoyer_message' %}" method="post">
+                            {% csrf_token %} 
                           <div class="row">
                             <div class="col-md-6 col-sm-12">
                               <fieldset>

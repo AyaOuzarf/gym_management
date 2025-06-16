@@ -1,0 +1,33 @@
+{% extends "base2.html" %}
+
+
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+{% load static %}  <!-- Ajout de la ligne pour charger la bibliothèque static -->
+
+{% block content %}
+<html>
+    <head>
+        <!-- Ajout du fichier CSS directement dans la page -->
+        <link rel="stylesheet" href="{% static 'css/list.css' %}">
+    </head>
+</html>
+
+
+<div class="profil-container">
+    <h2>Modifier Mon Profil</h2>
+
+    <form method="post" enctype="multipart/form-data" class="card">
+        {% csrf_token %}
+        
+        <!-- Formulaire stylisé -->
+        {{ form.as_p }}
+
+        <div class="mt-3">
+            <button type="submit" class="btn btn-success">✅ Enregistrer les modifications</button>
+            <a href="{% url 'profil_view' %}" class="btn btn-secondary">↩️ Retour</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

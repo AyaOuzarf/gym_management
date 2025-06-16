@@ -1,0 +1,29 @@
+{% extends "base2.html" %}
+
+
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+{% load static %}  <!-- Ajout de la ligne pour charger la bibliothèque static -->
+
+{% block content %}
+<html>
+    <head>
+        <!-- Ajout du fichier CSS directement dans la page -->
+        <link rel="stylesheet" href="{% static 'css/list.css' %}">
+    </head>
+</html>
+
+ 
+<div class="profil-container">
+    <h2 class="mb-4 text-center">{{ titre }}</h2>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="text-center">
+            <button type="submit" class="btn btn-success">💾 Enregistrer</button>
+            <a href="{% url 'gerer_abonnements' %}" class="btn btn-secondary">↩️ Annuler</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

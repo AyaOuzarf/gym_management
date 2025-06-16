@@ -1,0 +1,52 @@
+
+{% block content %}
+  <style>
+    body{
+      background: url('/static/images/programme.png') no-repeat center center fixed;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .unavailable-container {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 600px;
+      margin: 80px auto;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    .unavailable-container h2 {
+      color: #e43e1f;
+      margin-bottom: 20px;
+    }
+
+    .unavailable-container p {
+      color: #444;
+      font-size: 18px;
+    }
+
+    .contact-button {
+      margin-top: 30px;
+      background-color: #e43e1f;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .contact-button:hover {
+      background-color: #c73213;
+    }
+  </style>
+
+  <div class="unavailable-container">
+    <h2>Programme non disponible</h2>
+    <p>Aucun programme n’a encore été défini pour votre objectif.</p>
+    <p>Veuillez patienter ou <strong>contacter votre coach</strong>.</p>
+    <a href="{% url 'contacter_coach' %}" class="contact-button">Contacter un coach</a>
+  </div>
+{% endblock %}

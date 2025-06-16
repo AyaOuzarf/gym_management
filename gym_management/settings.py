@@ -71,16 +71,16 @@ WSGI_APPLICATION = 'gym_management.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'gym_management',  # Nom de ta base de données
-        'USER': 'root',            # Par défaut, l'utilisateur MySQL sous XAMPP est 'root'
-        'PASSWORD': '',            # Par défaut, il n'y a pas de mot de passe
-        'HOST': 'Localhost',       # Localhost
-        'PORT': '3306',            # Port MySQL par défaut
+        'NAME': 'gym_management',
+        'USER': 'root',
+        'PASSWORD': '',
+        'HOST': 'localhost',
         'OPTIONS': {
-            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"
-        }
+            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+        },
     }
 }
+
 
 
 # Password validation

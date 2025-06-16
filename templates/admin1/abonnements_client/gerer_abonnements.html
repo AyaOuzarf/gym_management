@@ -1,0 +1,66 @@
+{% extends "base2.html" %}
+
+
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+{% load static %}  <!-- Ajout de la ligne pour charger la bibliothèque static -->
+
+{% block content %}
+<html>
+    <head>
+        <!-- Ajout du fichier CSS directement dans la page -->
+        <link rel="stylesheet" href="{% static 'css/list.css' %}">
+    </head>
+</html>
+
+<div class="container mt-5">
+    <h2 class="mb-4 text-center" style="color: #cc0000;">Gérer les Abonnements</h2>
+
+    <!-- Bouton pour ajouter un nouvel abonnement -->
+    <div class="mb-4 text-end">
+        <a href="{% url 'ajouter_abonnement' %}" class="btn btn-primary">
+            ➕ Ajouter un abonnement
+        </a>
+    </div>
+
+    <!-- Tableau des abonnements -->
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Nom de l'abonnement</th>
+                <th>Prix </th>
+                <th>Type</th>
+                <th>Durée (jours)</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for abonnement in abonnements %}
+                <tr>
+                    <td>{{ abonnement.nom_abonnement }}</td>
+                    <td>{{ abonnement.prix }}</td>
+                    <td>{{ abonnement.type }}</td>
+                    <td>{{ abonnement.duree }}</td>
+                    <td>
+                        <a href="{% url 'modifier_abonnement' abonnement.id_abonnement %}" class="btn btn-sm btn-warning">
+                            ✏️ Modifier
+                        </a>
+                        <a href="{% url 'supprimer_abonnement' abonnement.id_abonnement %}" class="btn btn-sm btn-danger" onclick="return confirm('Supprimer cet abonnement ?');">
+                            🗑️ Supprimer
+                        </a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-center">Aucun abonnement trouvé.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Bouton pour retourner à la liste des abonnements des clients -->
+    <div class="mt-4">
+        <a href="{% url 'lister_clients_abonnements' %}" class="btn btn-secondary">
+            ↩️ Retour à la Liste des Abonnements des Clients
+        </a>
+    </div>
+</div>
+{% endblock %}

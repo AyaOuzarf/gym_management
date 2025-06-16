@@ -1,47 +1,5 @@
 
-<style>/* Styles généraux pour la navbar */
-    .header-area {
-      background: #dddada; /* Couleur de fond */
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); /* Ombre légère */
-      padding: 10px 0;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-    }
-    
-    .main-nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    
-    .logo {
-      font-size: 24px;
-      font-weight: 700;
-      color: #333;
-      text-decoration: none;
-    }
-    
-    .nav {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-    
-    .nav li a {
-      color: #333;
-      text-decoration: none;
-      font-weight: 500;
-      transition: color 0.3s;
-    }
-    
-    .nav li a:hover {
-      color: #ff6b6b; /* Couleur au survol */
-    }
-    
+<style>
     /* Style pour l'image de profil */
     .user-profile {
       margin-left: auto; /* Pousse le profil vers la droite */
@@ -59,23 +17,10 @@
     .profile-image:hover {
       transform: scale(1.1); /* Effet de zoom au survol */
     }
+   
     
-    /* Menu responsive (optionnel) */
-    .menu-trigger {
-      display: none; /* Caché par défaut sur desktop */
-      cursor: pointer;
-    }
+  
     
-    /* Media Query pour mobile */
-    @media (max-width: 768px) {
-      .nav {
-        display: none; /* Cache la nav sur mobile */
-      }
-      
-      .menu-trigger {
-        display: block; /* Affiche le bouton menu */
-      }
-    }
 </style>
 <header class="header-area header-sticky">
     <div class="container">
@@ -87,11 +32,11 @@
                     <!-- ***** Logo End ***** -->
                     <!-- ***** Menu Start ***** -->
                     <ul class="nav">
-                        <li class="scroll-to-section"><a href="{% url 'home' %}">Abonnement</a></li>
-                        <li class="scroll-to-section"><a href="{% url 'activité' %}">Activités</a></li>
-                        <li class="scroll-to-section"><a href="{% url 'contact' %}">Qui sommes-nous?</a></li>
-                        <li class="scroll-to-section"><a href="#contact-us">Contact</a></li> 
-                        <div class="user-profile">
+                      <li class="scroll-to-section"><a href="{% url 'abonnement' %}">Abonnement</a></li>
+                      <li class="scroll-to-section"><a href="{% url 'activité' %}">Activités</a></li>
+                      <li class="scroll-to-section"><a href="{% url 'qui_sommes_nous' %}">Qui sommes-nous?</a></li>
+                      <li class="scroll-to-section"><a href="{% url 'home' %}#contact-us">Contact</a></li> 
+              <div class="user-profile">
                             <a href="{% url 'dashboard' %}">  <!-- Affichage de l'image de profil -->
                                 {% if user.image_profil %}
                                   <img src="{{ user.image_profil.url }}" alt="Image de Profil" class="profile-image">
@@ -103,9 +48,7 @@
                           </div>
                        
                    
-                    <a class='menu-trigger'>
-                        <span>Menu</span>
-                    </a>
+                  
                     <!-- ***** Menu End ***** -->
                 </nav>
             </div>
