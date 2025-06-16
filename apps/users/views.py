@@ -20,7 +20,7 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 import re
-from .forms import SuiviPhysiqueForm 
+
 from django.utils import timezone
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
@@ -448,11 +448,10 @@ def client_profile(request, client_id):
             objectif=dernier_objectif
         ).order_by('-date').first()
 
-    context = {
-        'client': client,
+    
+    return render(request, 'client/client_profile.html', {'client': client,
         'dernier_objectif': dernier_objectif,
-        'dernier_suivi': dernier_suivi,}
-    return render(request, 'client/client_profile.html', {'context': context})
+        'dernier_suivi': dernier_suivi})
     
 ##########################################################################################
     #Aya OUZARF (Admin)
@@ -908,7 +907,9 @@ def chatbot_view(request):
     return render(request, 'client/chat.html')
 
 
-from openai.error import RateLimitError, AuthenticationError, APIError, Timeout, InvalidRequestError
+import openai
+
+
 
 def generate_response(user_message):
     try:
@@ -921,19 +922,19 @@ def generate_response(user_message):
         )
         return response.choices[0].message['content']
     
-    except RateLimitError:
+    except openai.RateLimitError:
         return "⚠️ Erreur : quota dépassé ou trop de requêtes. Vérifiez votre compte OpenAI."
     
-    except AuthenticationError:
+    except openai.AuthenticationError:
         return "❌ Erreur : clé API invalide ou manquante."
     
-    except InvalidRequestError as e:
+    except openai.InvalidRequestError as e:
         return f"❗ Requête invalide : {str(e)}"
     
-    except Timeout:
+    except openai.Timeout:
         return "⏱️ Temps de réponse dépassé. Réessayez plus tard."
     
-    except APIError as e:
+    except openai.APIError as e:
         return f"💥 Erreur de l'API OpenAI : {str(e)}"
     
     except Exception as e:
