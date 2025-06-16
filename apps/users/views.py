@@ -4,6 +4,18 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from .models import *
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
+from .models import User
+ # Tu peux créer ce formulaire ensuite
+from .forms import UserCreateForm
+from .forms import UserUpdateForm
+from .forms import AbonnementForm
+
+from django.shortcuts import render, redirect
+from django.contrib.auth.decorators import login_required
+from .forms import AbsenceForm
+from .models import Absence
+
+
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
@@ -183,9 +195,9 @@ def home_dashboard(request):
     user=request.user
     
     if user.is_admin():
-        return render(request, 'users/home_dash.html',{'user':user})  # Assurez-vous que cette vue existe
+        return render(request, 'admin1/admin_dashboard.html',{'user':user})  # Assurez-vous que cette vue existe
     elif user.is_coach():
-        return render(request, 'users/home_dash.html',{'user':user})  # Assurez-vous que cette vue existe
+        return render(request, 'coach/coach_dashboard.html',{'user':user})  # Assurez-vous que cette vue existe
     else :
         print({"client connecte"})
         return render(request, 'users/home_dash.html',{'user':user})  # Assurez-vous que cette vue existe
@@ -245,13 +257,6 @@ def logout_view(request):
 # 🏋️ TABLEAUX DE BORD (DASHBOARDS)
 # ==============================
 # views.py
-
-
-def admin_dashboard(request):
-    return render(request, 'gym_management/admin_dashboard.html')
-
-def coach_dashboard(request):
-    return render(request, 'gym_management/coach_dashboard.html')
 
 
 def client_dashboard(request):
@@ -427,6 +432,7 @@ def abonnements(request):
 
 def client_profile(request, client_id):
     client = get_object_or_404(User, id_user=client_id)
+    
     dernier_suivi = SuiviPhysique.objects.filter(client=client).order_by('-date').first()
     dernier_perf = Performance_Objectif.objects.filter(client=client).order_by('-date_creation').first()
     dernier_objectif = None
@@ -446,9 +452,209 @@ def client_profile(request, client_id):
         'client': client,
         'dernier_objectif': dernier_objectif,
         'dernier_suivi': dernier_suivi,}
-    return render(request, 'client/client_profile.html', context)
+    return render(request, 'client/client_profile.html', {'context': context})
+    
+##########################################################################################
+    #Aya OUZARF (Admin)
+##########################################################################################
+from django.shortcuts import render, redirect
+from .models import User, Participer, Abonnement
 
-  
+def lister_clients_abonnements(request):
+    # Si le formulaire est soumis (POST), on met à jour les statuts
+    if request.method == 'POST':
+        participations = Participer.objects.all()
+        for participation in participations:
+            checkbox_name = f"participation_{participation.id}"
+            participation.est_actif = checkbox_name in request.POST
+            participation.save()
+        return redirect('lister_clients_abonnements')
+
+    # Sinon (GET), on prépare les données pour l'affichage
+    clients = User.objects.filter(role='client')
+    clients_abonnements = []
+
+    for client in clients:
+        participations = Participer.objects.filter(client=client)
+        abonnements_details = []
+
+        for participation in participations:
+            abonnement = participation.abonnement
+            abonnements_details.append({
+                'abonnement_nom': abonnement.nom_abonnement,
+                'abonnement_prix': abonnement.prix,
+                'abonnement_type': abonnement.type,
+                'abonnement_duree': abonnement.duree,
+                'participation_date': participation.date,
+                'est_actif': participation.est_actif,
+                'participation_id': participation.id 
+            })
+
+        clients_abonnements.append({
+            'client': client,
+            'abonnements': abonnements_details
+        })
+
+    return render(request, 'admin1/abonnements_client/liste.html', {'clients_abonnements': clients_abonnements})
+
+
+# views.py
+from django.shortcuts import render, redirect, get_object_or_404
+from .models import Abonnement
+from .forms import AbonnementForm
+
+# Afficher tous les abonnements
+def gerer_abonnements(request):
+    abonnements = Abonnement.objects.all()
+    return render(request, 'admin1/abonnements_client/gerer_abonnements.html', {'abonnements': abonnements})
+
+# Ajouter un abonnement
+def ajouter_abonnement(request):
+    if request.method == 'POST':
+        form = AbonnementForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('gerer_abonnements')
+    else:
+        form = AbonnementForm()
+    return render(request, 'admin1/abonnements_client/ajouter_modifier_abonnement.html', {'form': form, 'titre': 'Ajouter un abonnement'})
+
+# Modifier un abonnement
+def modifier_abonnement(request, id_abonnement):
+    abonnement = get_object_or_404(Abonnement, id_abonnement=id_abonnement)
+    if request.method == 'POST':
+        form = AbonnementForm(request.POST, instance=abonnement)
+        if form.is_valid():
+            form.save()
+            return redirect('gerer_abonnements')
+    else:
+        form = AbonnementForm(instance=abonnement)
+    return render(request, 'admin1/abonnements_client/ajouter_modifier_abonnement.html', {'form': form, 'titre': 'Modifier l\'abonnement'})
+
+from django.shortcuts import render, get_object_or_404, redirect
+from .models import Abonnement  # importe ton modèle Abonnement
+
+def supprimer_abonnement(request, id_abonnement):
+    abonnement = get_object_or_404(Abonnement, id_abonnement=id_abonnement)
+
+    if request.method == 'POST':
+        abonnement.delete()
+        return redirect('gerer_abonnements')  # nom de l’URL de redirection
+
+    return render(request, 'admin1/abonnements_client/supprimer_abonnement.html', {'abonnement': abonnement})
+
+#////////////////////////////////////////////////////////////////////////////////
+
+def gerer_comptes(request):
+    clients = User.objects.filter(role='client')
+    coachs = User.objects.filter(role='coach')
+    admins = User.objects.filter(role='admin')
+    return render(request, 'admin1/comptes/liste.html', {
+        'clients': clients,
+        'coachs': coachs,
+        'admins': admins,
+    })
+
+
+
+def ajouter_compte(request):
+    if request.method == 'POST':
+        form = UserCreateForm(request.POST, request.FILES)
+
+        if form.is_valid():
+            form.save()
+            return redirect('gerer_comptes')
+    else:
+        form = UserCreateForm()
+
+    return render(request, 'admin1/comptes/ajouter_modifier_compte.html', {'form': form, 'titre': 'Ajouter un compte'})
+
+
+def modifier_compte(request, id_user):
+    utilisateur = get_object_or_404(User, id_user=id_user)
+    if request.method == 'POST':
+        form = UserUpdateForm(request.POST, request.FILES, instance=utilisateur)
+        if form.is_valid():
+            form.save()
+            return redirect('gerer_comptes')
+    else:
+        form = UserUpdateForm(instance=utilisateur)
+    return render(request, 'admin1/comptes/ajouter_modifier_compte.html', {'form': form, 'titre': 'Modifier le compte'})
+
+
+def supprimer_compte(request, id_user):
+    utilisateur = get_object_or_404(User, id_user=id_user)
+    if request.method == 'POST':
+        utilisateur.delete()
+        return redirect('gerer_comptes')
+    return render(request, 'admin1/comptes/supprimer_compte.html', {'utilisateur': utilisateur})
+
+
+def profil_view(request):
+    # Récupérer l'utilisateur connecté
+    user = request.user
+    return render(request, 'admin1/profil/myprofil.html', {'user': user})
+
+@login_required
+def modifier_profil(request):
+    user = request.user
+    if request.method == "POST":
+        form = UserUpdateForm(request.POST, request.FILES, instance=user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Votre profil a été mis à jour avec succès.")
+            return redirect('login')  # 🔁 Redirige vers la page de connexi
+    else:
+        form = UserUpdateForm(instance=user)
+    return render(request, 'admin1/profil/modifier_profil.html', {'form': form})
+
+##########################################################################################
+    #Aya OUZARF (Coach)
+##########################################################################################
+
+from django.contrib import messages
+from django.shortcuts import render, redirect
+
+def profil_view_coach(request):
+    # Récupérer l'utilisateur connecté
+    user = request.user
+    return render(request, 'coach/profil/myprofil.html', {'user': user})
+
+
+from django.contrib.auth.decorators import login_required
+
+@login_required
+def modifier_profil_coach(request):
+    user = request.user
+    if request.method == "POST":
+        form = UserUpdateForm(request.POST, request.FILES, instance=user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Votre profil a été mis à jour avec succès. Veuillez vous reconnecter.")
+            return redirect('login')  # 🔁 Redirige vers la page de connexion
+    else:
+        form = UserUpdateForm(instance=user)
+    return render(request, 'coach/profil/modifier_profil.html', {'form': form})
+
+# Vue pour lister toutes les absences
+
+def liste_absences(request):
+    absences = Absence.objects.select_related('client', 'seance').all().order_by('-seance__date')  # Tri par la date de la séance
+    return render(request, 'coach/absence/liste_absences.html', {'absences': absences})
+
+# Vue pour marquer une nouvelle absence
+
+def marquer_absence(request):
+    if request.method == 'POST':
+        form = AbsenceForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('liste_absences')
+    else:
+        form = AbsenceForm()
+    
+    return render(request, 'coach/absence/marquer_absence.html', {'form': form})
+    return render(request, 'client/client_profile.html', {'client': client})
 
 #===================================================
 def tableau_bord(request):

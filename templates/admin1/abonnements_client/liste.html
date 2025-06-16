@@ -1,0 +1,89 @@
+{% extends "base2.html" %}
+
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% load static %}
+
+{% block content %}
+<!-- Ajout du fichier CSS -->
+<link rel="stylesheet" href="{% static 'css/list.css' %}">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">Liste des Abonnements des Clients</h2>
+    
+    <div class="mb-4 text-end">
+        <a href="{% url 'gerer_abonnements' %}" class="btn btn-success">
+            <i class="fas fa-list-ul"></i>
+            Gérer les Abonnements
+        </a>
+    </div>
+    
+     <!-- Tableau des abonnements -->
+    <form method="post">
+        {% csrf_token %}
+        <table class="table table-bordered table-striped align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Nom du Client</th>
+                    <th>Nom de l'Abonnement</th>
+                    <th>Prix</th>
+                    <th>Type</th>
+                    <th>Durée (jours)</th>
+                    <th>Date de Participation</th>
+                    <th class="text-center" title="Cochez si le paiement de cet abonnement est terminé">Paiement complété</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for client_abonnement in clients_abonnements %}
+                    <tr>
+                        <td rowspan="{{ client_abonnement.abonnements|length }}" class="fw-bold text-primary">
+                            {{ client_abonnement.client.nom }}
+                        </td>
+                        {% for abonnement in client_abonnement.abonnements %}
+                            {% if forloop.first %}
+                                <td>{{ abonnement.abonnement_nom }}</td>
+                                <td>{{ abonnement.abonnement_prix }}</td>
+                                <td>{{ abonnement.abonnement_type }}</td>
+                                <td>{{ abonnement.abonnement_duree }}</td>
+                                <td>{{ abonnement.participation_date }}</td>
+                                <td class="text-center">
+                                    <input type="checkbox" name="participation_{{ abonnement.participation_id }}" {% if abonnement.est_actif %}checked{% endif %}>
+                                </td>
+                            {% else %}
+                    </tr>
+                    <tr>
+                        <td>{{ abonnement.abonnement_nom }}</td>
+                        <td>{{ abonnement.abonnement_prix }}</td>
+                        <td>{{ abonnement.abonnement_type }}</td>
+                        <td>{{ abonnement.abonnement_duree }}</td>
+                        <td>{{ abonnement.participation_date }}</td>
+                        <td class="text-center">
+                            <input type="checkbox" name="participation_{{ abonnement.participation_id }}" {% if abonnement.est_actif %}checked{% endif %}>
+                        </td>
+                            {% endif %}
+                        {% endfor %}
+                    </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">Aucun abonnement trouvé.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Bouton de modification -->
+        <div class="text-end mt-3">
+            <button type="submit" class="btn btn-warning"> Modifier les statuts</button>
+        </div>
+    </form>
+
+    <!-- Bouton de retour -->
+    <div class="mt-4">
+        <a href="{% url 'home_dashboard' %}" class="btn btn-secondary">↩️ Retour au tableau de bord</a>
+    </div>
+    <!-- Le reste de votre code HTML reste identique... -->
+</div>
+{% endblock %}

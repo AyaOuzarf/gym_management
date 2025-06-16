@@ -1,0 +1,25 @@
+{% extends "base2.html" %}
+
+
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+{% load static %}  <!-- Ajout de la ligne pour charger la bibliothèque static -->
+
+{% block content %}
+<html>
+    <head>
+        <!-- Ajout du fichier CSS directement dans la page -->
+        <link rel="stylesheet" href="{% static 'css/list.css' %}">
+    </head>
+</html>
+
+<div class="container mt-5">
+    <h2>Supprimer le compte</h2>
+    <p>Êtes-vous sûr de vouloir supprimer le compte de <strong>{{ utilisateur.nom }}</strong> ({{ utilisateur.role }}) ?</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Oui, supprimer</button>
+        <a href="{% url 'gerer_comptes' %}" class="btn btn-secondary">Annuler</a>
+    </form>
+</div>
+{% endblock %}

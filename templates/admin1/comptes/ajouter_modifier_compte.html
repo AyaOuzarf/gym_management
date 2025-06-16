@@ -1,0 +1,34 @@
+{% extends "base2.html" %}
+
+
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+{% load static %}  <!-- Ajout de la ligne pour charger la bibliothèque static -->
+
+{% block content %}
+<html>
+    <head>
+        <!-- Ajout du fichier CSS directement dans la page -->
+        <link rel="stylesheet" href="{% static 'css/list.css' %}">
+    </head>
+</html>
+
+<div class="profil-container">
+    <h2 class="text-center">{{ titre }}</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- Formulaire avec le style appliqué -->
+        <div class="form-group">
+            {{ form.as_p }}
+        </div>
+
+        <!-- Boutons de soumission et d'annulation -->
+        <div class="d-flex justify-content-between">
+            <button type="submit" class="btn btn-warning">✅ Enregistrer les modifications</button>
+            <a href="{% url 'gerer_comptes' %}" class="btn btn-secondary">↩️ Retour</a>
+
+        </div>
+    </form>
+</div>
+{% endblock %}

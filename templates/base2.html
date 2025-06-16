@@ -8,6 +8,8 @@
     <title>{% block title %}Gym Management{% endblock %}</title>
 
     <!-- Fichiers CSS -->
+    <link rel="stylesheet" href="{% static 'css/profil.css' %}">
+
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/font-awesome.css' %}">
@@ -61,6 +63,7 @@
 </style>
     <!-- Navbar -->
     {% include 'includes/navbardash.html' %}
+    {% endblock %}
 
     <!-- Contenu principal -->
     <div class="{{ container_class|default:'container' }}">
@@ -78,6 +81,7 @@
 
     <!-- Pied de page -->
     {% include 'includes/footer.html' %}
+    {% endblock %}
 
     <!-- Fichiers JavaScript -->
     <script src="{% static 'js/jquery.min.js' %}"></script>

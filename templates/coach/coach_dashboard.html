@@ -1,0 +1,54 @@
+{% extends "base2.html" %}
+{% block navbar %}{% endblock %}
+{% load static %}
+
+{% block content %}
+<html>
+    <head>
+        <!-- Ajout du fichier CSS directement dans la page -->
+        <link rel="stylesheet" href="{% static 'css/coach.css' %}">
+    </head>
+</html>
+
+<!-- Full page background -->
+<div class="background-style d-flex align-items-center justify-content-center">
+    <div class="content-box text-center">
+        <!-- Logo/Title comme dans la navbar -->
+        <div class="gym-name">
+            <span class="white-text">GYM</span> <span class="orange-text">BOUNOUAIL</span>
+        </div>
+        
+        <h1 class="dashboard-title">Tableau de Bord - Coach</h1>
+        <p class="text-white-50 mb-0">**Gym***** BOUNOUAIL***</p>
+        
+        <div class="divider"></div>
+        
+        <!-- Boutons avec icônes -->
+        <div class="mt-4 mb-4">
+            <a href="{% url 'liste_absences' %}" class="coach-button">
+                <i class="fas fa-calendar-check"></i> Marquer les absences
+            </a>
+            
+            <a href="#" class="coach-button">
+                <i class="fas fa-bell"></i> Notifications <span class="badge bg-danger">3</span>
+            </a>
+            
+            <a href="{% url 'profil_view_coach' %}" class="coach-button">
+                <i class="fas fa-user-circle"></i> Gérer mon profil
+            </a>
+
+            <!-- ✅ Bouton de déconnexion -->
+            <a href="{% url 'logout' %}" class="coach-button">
+                <i class="fas fa-sign-out-alt"></i> Déconnexion
+            </a>
+        </div>
+        
+        <div class="divider"></div>
+        
+        <!-- Tagline et signature -->
+        <div class="mt-4">
+            <p class="tagline">WORK HARDER, GET STRONGER</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
