@@ -140,7 +140,15 @@ class Seance(models.Model):
 # Modèle pour les absences
 class Absence(models.Model):
     id_absence = models.AutoField(primary_key=True)
-    client = models.ForeignKey(User, on_delete=models.CASCADE, limit_choices_to={'role': 'client'}, related_name="absences")
+    client = models.ForeignKey(
+    User,
+    on_delete=models.CASCADE,
+    limit_choices_to={'role': 'client'},
+    related_name="absences",
+    null=True,  # rendre temporairement null pour passer la migration
+    blank=True
+)
+
     seance = models.ForeignKey(Seance, on_delete=models.CASCADE, related_name="absences")
 
     def str(self):

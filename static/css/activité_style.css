@@ -2,7 +2,7 @@
 .hero {
     position: relative;
     background: url('../images/bg.jpg') center/cover no-repeat;
-    height: 600px;
+    height: 300px;
     display: flex;
     justify-content: center;
     align-items: center;

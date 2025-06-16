@@ -28,7 +28,19 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'apps.users',
+    'channels',
 ]
+
+
+ASGI_APPLICATION = 'gym_management.asgi.application'
+
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels.layers.InMemoryChannelLayer',  # dev; use Redis in prod
+    }
+}
+
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -134,4 +146,8 @@ AUTH_USER_MODEL = 'users.User'
 # Chemin pour stocker les images
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'static/media')
+
+
+
+OPENAI_API_KEY ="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"
 

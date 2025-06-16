@@ -1,6 +1,4 @@
-{% extends 'base2.html' %}
 
-{% block content %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -209,8 +207,11 @@
         <button class="btn btn-edit btn-sm" onclick="toggleEdit('personalInfo')" id="editButton">
           <i class="fas fa-edit"></i>MODIFIER
         </button>
+        <a href="{% url 'home_dashboard' %}" class="btn btn-secondary">
+          Retour au Dashboard
+        </a>
       </h3>
-      
+  
       <!-- Affichage des informations - visible par défaut -->
       <div id="personalInfoView">
         <div class="info-item">
@@ -225,8 +226,12 @@
           <div class="info-label"><i class="fas fa-calendar-alt"></i>Date de naissance</div>
           <div class="info-value">{{ client.date_de_naissance|date:"d/m/Y" }}</div>
         </div>
+        <div class="info-item">
+          <div class="info-label"><i class="fas fa-venus-mars"></i>Sexe</div>
+          <div class="info-value">{{ client.sexe }}</div>
+        </div>
       </div>
-      
+  
       <!-- Formulaire de modification - caché par défaut -->
       <form id="personalInfoForm" class="form-edit" method="post" action="{% url 'update_client_data' client.id_user %}">
         {% csrf_token %}
@@ -238,6 +243,13 @@
           <label for="birthDate" class="form-label text-white">Date de naissance</label>
           <input type="date" class="form-control bg-dark text-white border-dark" id="birthDate" name="date_de_naissance" value="{{ client.date_de_naissance|date:'Y-m-d' }}">
         </div>
+        <div class="mb-3">
+          <label for="sexe" class="form-label text-white">Sexe</label>
+          <select class="form-select bg-dark text-white border-dark" id="sexe" name="sexe">
+            <option value="Homme" {% if client.sexe == "Homme" %}selected{% endif %}>Homme</option>
+            <option value="Femme" {% if client.sexe == "Femme" %}selected{% endif %}>Femme</option>
+          </select>
+        </div>
         <div class="d-flex justify-content-end mt-4">
           <button type="button" class="btn btn-outline-secondary me-3" onclick="toggleEdit('personalInfo')">Annuler</button>
           <button type="submit" class="btn btn-edit">ENREGISTRER</button>
@@ -245,7 +257,7 @@
       </form>
     </div>
   </div>
-</div>
+  
 
 <!-- Modal pour le changement de photo -->
 <div class="modal fade" id="imageUploadModal" tabindex="-1" aria-hidden="true">
@@ -275,9 +287,117 @@
     </div>
   </div>
 </div>
+<!-- Section : Paramètres Fitness -->
+<div class="info-card">
+  <h3 class="info-title">
+    <span><i class="fas fa-heartbeat"></i>Paramètres Fitness</span>
+    <button class="btn btn-edit btn-sm" onclick="toggleEdit('fitnessInfo')" id="editButtonFitness">
+      <i class="fas fa-edit"></i>MODIFIER
+    </button>
+  </h3>
+
+  <!-- Affichage des données -->
+  <div id="fitnessInfoView">
+    <div class="info-item">
+      <div class="info-label"><i class="fas fa-ruler-vertical"></i>Obictif</div>
+      <div class="info-value">{{ dernier_objectif.titre }} </div>
+    </div>
+    <div class="info-item">
+      <div class="info-label"><i class="fas fa-ruler-vertical"></i>Taille</div>
+      <div class="info-value" >{{ dernier_suivi.taille_cm }} cm</div>
+    </div>
+    <div class="info-item">
+      <div class="info-label"><i class="fas fa-weight-scale"></i>IMC</div>
+      <div class="info-value">
+        {% if dernier_suivi %}
+          {{ dernier_suivi.imc  }}
+          <small class="text-muted">(Poids: {{ dernier_suivi.poids_kg }} kg)</small>
+        {% else %}
+          Aucun suivi physique enregistré
+        {% endif %}
+      </div>
+    </div>
+      <div class="info-item">
+        <div class="info-label"><i class="fas fa-compress-arrows-alt"></i>Squat max</div>
+            {% if dernier_suivi.squat_max_kg  %}
+        <div class="info-value">{{ dernier_suivi.squat_max_kg }}</div>
+        {% else %}
+          Aucun suivi physique enregistré
+         {% endif %}
+      </div>
+  
+      <div class="info-item">
+        <div class="info-label"><i class="fas fa-dumbbell"></i>Force Totale</div>
+        {% if dernier_suivi.squat_max_kg or dernier_suivi.bench_press_max_kg %}
+        <div class="info-value">{{ dernier_suivi.force_totale_max|default:"N/A" }} kg</div>
+        {% else %}
+          Aucun suivi physique enregistré
+        {% endif %}
+      </div>
+    
+   
+      <div class="info-item">
+        <div class="info-label"><i class="fas fa-heart-pulse"></i>Fréquence cardiaque</div>
+         {% if dernier_suivi.frequence_cardiaque_repos %}
+        <div class="info-value">{{ dernier_suivi.frequence_cardiaque_repos }} bpm</div>
+        {% else %}
+          Aucun suivi physique enregistré
+         {% endif %}
+      </div>
+   
+  </div>
+
+  <!-- Formulaire -->
+  <form id="fitnessInfoForm" class="form-edit" method="post" action="{% url 'update_fitness_info' client.id_user %}">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label class="form-label text-white">Taille (cm)</label>
+      <input type="number" min="100" max="250" class="form-control bg-dark text-white border-dark" name="taille" value="{{ dernier_suivi.taille_cm }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label text-white">Masse musculaire (kg)</label>
+      <input type="number" step="0.1" class="form-control bg-dark text-white border-dark" name="masse_musculaire" value="{{ dernier_suivi.poids_kg }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label text-white">Squat max (kg)</label>
+      <input type="number" step="0.1" class="form-control bg-dark text-white border-dark" name="squat_max_kg" value="{{ dernier_suivi.squat_max_kg }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label text-white">Bench press max (kg)</label>
+      <input type="number" step="0.1" class="form-control bg-dark text-white border-dark" name="bench_press_max_kg" value="{{ dernier_suivi.bench_press_max_kg }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label text-white">Fréquence cardiaque (bpm)</label>
+      <input type="number" step="0.1" class="form-control bg-dark text-white border-dark" name="frequence_cardiaque_repos" value="{{ dernier_suivi.frequence_cardiaque_repos }}">
+    </div>
+    <div class="d-flex justify-content-end mt-4">
+      <button type="button" class="btn btn-outline-secondary me-3" onclick="toggleEdit('fitnessInfo')">Annuler</button>
+      <button type="submit" class="btn btn-edit">ENREGISTRER</button>
+    </div>
+  </form>
+</div>
+</div>
+</div>
+
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+function toggleEdit(section) {
+  const view = document.getElementById(`${section}View`);
+  const form = document.getElementById(`${section}Form`);
+  const button = document.getElementById(`editButton${section === 'personalInfo' ? '' : 'Fitness'}`);
+  
+  if (form.style.display === 'block') {
+    view.style.display = 'block';
+    form.style.display = 'none';
+    button.innerHTML = '<i class="fas fa-edit"></i>MODIFIER';
+  } else {
+    view.style.display = 'none';
+    form.style.display = 'block';
+    button.innerHTML = '<i class="fas fa-eye"></i>VOIR';
+  }
+}
+
   // Fonction pour basculer entre l'affichage et l'édition
   function toggleEdit(section) {
     const view = document.getElementById(`${section}View`);
@@ -340,8 +460,24 @@
       resultDiv.innerHTML = `<div class="alert alert-danger">Erreur: ${error.message}</div>`;
     });
   });
+  function toggleEdit(section) {
+  const view = document.getElementById(`${section}View`);
+  const form = document.getElementById(`${section}Form`);
+  const button = document.getElementById(`editButton${section === 'personalInfo' ? '' : 'Fitness'}`);
+  
+  if (form.style.display === 'block') {
+    view.style.display = 'block';
+    form.style.display = 'none';
+    button.innerHTML = '<i class="fas fa-edit"></i>MODIFIER';
+  } else {
+    view.style.display = 'none';
+    form.style.display = 'block';
+    button.innerHTML = '<i class="fas fa-eye"></i>VOIR';
+  }
+}
+
+
 </script>
 </body>
 
 </html>
-{% endblock %}

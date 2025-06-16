@@ -64,3 +64,4 @@ class AbsenceForm(forms.ModelForm):
         super(AbsenceForm, self).__init__(*args, **kwargs)
         self.fields['client'].queryset = User.objects.filter(role='client')
         self.fields['seance'].queryset = Seance.objects.all()
+
