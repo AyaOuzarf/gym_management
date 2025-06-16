@@ -1,0 +1,118 @@
+{% load static %}
+
+<!-- Bootstrap Icons CDN -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        background: #fef9f4;
+        color: #333;
+    }
+
+    .section-title {
+        text-align: center;
+        color: #e67e22;
+        margin-bottom: 2rem;
+        font-weight: 700;
+    }
+
+    .objectif-card {
+        background: white;
+        border: 1px solid #f1c40f;
+        border-left: 5px solid #e67e22;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        transition: transform 0.2s ease;
+    }
+
+    .objectif-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .objectif-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #e67e22;
+    }
+
+    .objectif-description {
+        margin-top: 0.5rem;
+        color: #7f8c8d;
+    }
+
+    .objectif-status {
+        margin-top: 1rem;
+        font-weight: 500;
+    }
+
+    .objectif-status .badge {
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+    }
+
+    .badge-success {
+        background-color: #2ecc71;
+        color: white;
+    }
+
+    .badge-pending {
+        background-color: #f39c12;
+        color: white;
+    }
+
+    .no-objectifs {
+        text-align: center;
+        padding: 3rem;
+        background: #fff7e6;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        color: #e67e22;
+    }
+
+    .no-objectifs i {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+    }
+</style>
+
+<div class="container py-5">
+    <h2 class="section-title">Mes Objectifs</h2>
+
+    <div class="row g-4">
+        {% for objectif in performances %}
+            <div class="col-md-6 col-lg-4">
+                <div class="objectif-card">
+                    <div class="objectif-title">
+                        <i class="bi bi-bullseye"></i> {{ objectif.objectif.titre }}
+                    </div>
+                    <div class="objectif-description">
+                        {{ objectif.date_creation }}
+                    </div>
+                    <div class="objectif-status">
+                        Statut :
+                        {% if objectif.est_atteint %}
+                            <span class="badge badge-success">
+                                <i class="bi bi-check-circle-fill"></i> Atteint
+                            </span>
+                        {% else %}
+                            <span class="badge badge-pending">
+                                <i class="bi bi-hourglass-split"></i> En cours
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="no-objectifs">
+                    <i class="bi bi-emoji-frown"></i>
+                    <h4>Vous n’avez défini aucun objectif pour l’instant.</h4>
+                    <p>Commencez dès maintenant à vous fixer des objectifs pour suivre vos progrès !</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>

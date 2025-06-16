@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Votre Évolution Physique</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f5f5f5;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 4rem 2rem;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 3rem;
+      font-weight: 600;
+      color: #333;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .chart-container {
+      background-color: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      padding: 2.5rem;
+      margin-bottom: 3rem;
+      position: relative;
+    }
+
+    .chart-container:before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background-color: #007bff;
+      border-radius: 10px 10px 0 0;
+    }
+
+    canvas {
+      max-width: 100%;
+      height: auto !important;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 2.5rem 1rem;
+      }
+
+      h2 {
+        font-size: 1.75rem;
+        margin-bottom: 2rem;
+      }
+
+      .chart-container {
+        padding: 2rem;
+        margin-bottom: 2rem;
+      }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h2>Votre Évolution Physique</h2>
+
+    <div class="chart-container">
+      <canvas id="imcChart"></canvas>
+    </div>
+
+    <div class="chart-container">
+      <canvas id="forceChart"></canvas>
+    </div>
+
+    <div class="chart-container">
+      <canvas id="fcChart"></canvas>
+    </div>
+  </div>
+
+  <script id="labels-data" type="application/json">
+    ["Jan", "Fév", "Mars", "Avr", "Mai", "Juin"]
+  </script>
+  <script id="imc-data" type="application/json">
+    [22.5, 23.1, 22.8, 23.0, 22.9, 23.2]
+  </script>
+  <script id="force-data" type="application/json">
+    [280, 290, 300, 310, 320, 330]
+  </script>
+  <script id="fc-data" type="application/json">
+    [68, 70, 72, 71, 69, 67]
+  </script>
+
+  <script>
+    // Récupérer les données JSON depuis les balises script
+    const labels = JSON.parse(document.getElementById('labels-data').textContent);
+    const imcData = JSON.parse(document.getElementById('imc-data').textContent);
+    const forceData = JSON.parse(document.getElementById('force-data').textContent);
+    const fcData = JSON.parse(document.getElementById('fc-data').textContent);
+
+    // Graphique IMC
+    new Chart(document.getElementById('imcChart'), {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'IMC',
+          data: imcData,
+          borderColor: '#007bff',
+          fill: false,
+          tension: 0.1,
+          pointRadius: 4,
+          pointHoverRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          title: {
+            display: true,
+            text: 'Évolution de l\'IMC',
+            font: {
+              size: 20,
+              weight: 600
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              stepSize: 0.5
+            }
+          }
+        }
+      }
+    });
+
+    // Graphique Force Totale
+    new Chart(document.getElementById('forceChart'), {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Force Totale (Squat + Bench Press)',
+          data: forceData,
+          backgroundColor: '#28a745',
+          borderRadius: 5
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          title: {
+            display: true,
+            text: 'Évolution de la Force Totale',
+            font: {
+              size: 20,
+              weight: 600
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              stepSize: 20
+            }
+          }
+        }
+      }
+    });
+
+    // Graphique Fréquence Cardiaque
+    new Chart(document.getElementById('fcChart'), {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Fréquence Cardiaque (repos)',
+          data: fcData,
+          borderColor: '#dc3545',
+          fill: false,
+          tension: 0.1,
+          pointRadius: 4,
+          pointHoverRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          title: {
+            display: true,
+            text: 'Évolution de la Fréquence Cardiaque',
+            font: {
+              size: 20,
+              weight: 600
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              stepSize: 2
+            }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

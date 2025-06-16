@@ -5,14 +5,21 @@ from .models import *
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+import re
+from .forms import SuiviPhysiqueForm 
+from django.utils import timezone
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+import json
+from django.db.models import Avg, Max
 # ==============================
 # 🌍 VUES GÉNÉRALES
 # ==============================
 # views.py
-from django.http import JsonResponse
-from django.views.decorators.http import require_POST
-import json
-
 @require_POST
 def update_profile_image(request, client_id):
     try:
@@ -81,9 +88,6 @@ def profile(request):
 
 
 
-from django.core.exceptions import ValidationError
-from django.core.validators import validate_email
-import re
 
 @csrf_exempt
 def register(request):
@@ -92,9 +96,17 @@ def register(request):
         password = request.POST.get('password')
         nom = request.POST.get('nom')
         datee = request.POST.get('date_de_naissance')
-        obje = request.POST.get('objectif')
         
+        sexe=request.POST.get('sexe')
         # Validation des champs
+        choix = request.POST.get('objectif_choice')
+        autre = request.POST.get('objectif_autre')
+
+        if choix == 'Autre':
+            objectif_final = autre
+        else:
+            objectif_final = choix
+            
         errors = {}
         
         # Validation de l'email/login
@@ -127,16 +139,18 @@ def register(request):
             user = User.objects.create_user(
                 login=login_user, 
                 password=password, 
+                sexe=sexe,
                 nom=nom,
+                date_inscription=datetime.now().date(),
                 date_de_naissance=datee, 
                 role='client'
             )
             
             # Gestion de l'objectif
             try:
-                ob = Objectif.objects.get(titre=obje)
+                ob = Objectif.objects.get(titre=objectif_final)
             except Objectif.DoesNotExist:
-                ob = Objectif(titre=obje)
+                ob = Objectif(titre=objectif_final)
                 ob.save()
             
             # Création de la performance objectif
@@ -220,9 +234,12 @@ def dashbord(request):
     
 
 # Vue pour la déconnexion
-def logout_view(request):  # Renommé pour éviter le conflit avec logout de Django
+def logout_view(request):
+    # Déconnexion de l'utilisateur
     logout(request)
-    return redirect('login')  # Redirection vers la page de connexion
+    
+    # Redirection vers la page d'accueil avec un paramètre de redirection
+    return redirect('home', permanent=True)
 
 # ==============================
 # 🏋️ TABLEAUX DE BORD (DASHBOARDS)
@@ -240,130 +257,478 @@ def coach_dashboard(request):
 def client_dashboard(request):
     user = request.user  # Client connecté
 
-    # Abonnement actif
+#     # Abonnement actif
     abonnement_actif = Participer.objects.filter(client=user, est_actif=True).order_by('-date').first()
 
     # Prochaines séances
-    prochaines_seances = (
-        Effectuer.objects
-        .filter(client=user, seance__date__gte=timezone.now().date())
-        .select_related('seance')
-        .order_by('seance__date')[:3]
-    )
+    today = timezone.now().date()
+    prochaines_seances =Effectuer.objects.filter(
+    client=user,
+    seance__date__gte=today
+    ).select_related('seance').all()
 
-    # Cours réservés
+#     # Cours réservés
     cours_reserves = (
         Reserver.objects
-        .filter(client=user, cours__date__gte=timezone.now().date())
+        .filter(client=user, cours__date__gte=today)
         .select_related('cours')
         .order_by('cours__date')
     )
 
     # 🔔 Notifications reçues
-    notifications = Recevoir.objects.filter(client=user).select_related('notification')
-    nombre_notifications = notifications.count()
+    notifications_non_vues = Recevoir.objects.filter(
+        client=request.user,
+        vue=False
+    ).select_related('notification').order_by('-notification__date')
+
 
     # 💬 Tous les messages (si liés au client via une autre logique, sinon afficher tous)
     messages = Message.objects.all().order_by('-date')[:5]
+# #==============\
+    performances = Performance_Objectif.objects.filter(client=user)
+    participations = Participer.objects.filter(client=user)
+    
+    # Stat 1 : Nombre de suivis physiques (performances effectuées)
+    nb_performances = SuiviPhysique.objects.filter(client=user).count()
 
+    # Stat 2 : Nombre total de séances (exemple avec un modèle 'Seance')
+    nb_seances = Effectuer.objects.filter(client=user).count()
+
+    # Stat 3 : Assiduité (exemple : % de séances effectuées vs planifiées)
+    date_debut = timezone.now() - timedelta(days=30)  # 30 derniers jours
+   # Utilisez 'seance__date' au lieu de 'date'
+    seances_planifiees = Seance.objects.filter(
+    date__gte=date_debut  # <- Correction ici
+    ).count()
+    seances_effectuees = Effectuer.objects.filter(client=user).count()
+    
+#     # Exemple d'assiduité : séances / nombre de jours depuis l'inscription
+    total_jours = (timezone.now().date() - user.date_inscription).days
+
+    assiduite = 0  # Valeur par défaut en cas d'erreur ou de division par 0
+
+    if total_jours > 0:
+        assiduite = (participations.count() / total_jours) * 100
+    print(
+    #     abonnement_actif,
+           prochaines_seances,
+           cours_reserves,
+    #     notifications,
+    #     nombre_notifications,
+    #     messages,
+    #     performances,
+    #     participations,
+    #     nb_performances,
+    #     nb_seances,
+    #     total_jours,
+    #     assiduite
+    )
+#++++++++++++++++++++++++++\
     return render(request, 'gym_management/client_dashboard.html', {
         'utilisateur': user,
         'abonnement_actif': abonnement_actif,
         'prochaines_seances': prochaines_seances,
         'cours_reserves': cours_reserves,
-        'notifications': notifications,
-        'nombre_notifications': nombre_notifications,
+        'notifications': notifications_non_vues,
+        'nombre_notifications': notifications_non_vues.count(),
         'messages': messages,
+        'performances': performances,
+        'participations': participations,
+        'nb_performances': nb_performances,
+        'nb_seances': nb_seances,
+        'total_jours': total_jours,
+        'assiduite': assiduite 
     })
-
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+def marquer_comme_atteint(request, id):
+    performance = get_object_or_404(Performance_Objectif, id=id, client=request.user)
+    performance.est_atteint = True
+    performance.save()
+    return redirect('client_dashboard')
 
 
 #========================================================
 
 @login_required
 def client_abonnements(request):
-   
-    abonnements = Participer.objects.filter(
-      client=request.user,
-        est_actif=True
-    ).select_related('abonnement')  # Optimise la requête
-    
+    participations = Participer.objects.filter(client=request.user).select_related('abonnement')
+
+    # Ajoute dynamiquement la date de fin à chaque participation
+    for p in participations:
+        p.date_fin = p.date + timedelta(days=p.abonnement.duree)
+
     return render(request, 'client/mes_abonnements.html', {
-        'abonnements': abonnements,
-        'title': 'Mes Abonnements'
+        'abonnements': participations,
+        'title': "Mes Abonnements Actifs"
     })
 
-from django.utils import timezone
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import render
-from .models import Effectuer, Seance  # Importez vos modèles
+
 
 @login_required
+
+
 def client_seances(request):
-    # Version corrigée
+    # Filtrer les séances dont la date est passée
     seances = Effectuer.objects.filter(
         client=request.user,
-        seance__date__gte=timezone.now()  # Filtre les séances futures
-    ).select_related('seance').order_by('seance__date')  # Tri par date
-    
+        seance__date__lt=timezone.now()  # < au lieu de >=
+    ).select_related('seance').order_by('-seance__date')  # Tri par date décroissante (optionnel)
+
     return render(request, 'client/mes_seances.html', {
         'seances': seances,
-        'title': 'Mes Séances'
+        'title': 'Mes Séances Passées'
     })
 
-
+from datetime import date
 @login_required
 def client_cours(request):
-    # Récupère toutes les réservations du client connecté
-    reservations = Reserver.objects.filter(client=request.user).select_related('cours').order_by('cours__date')
-    
-    # Prépare les données pour le template
+    user_id_str = str(request.user.id_user)
+
+    # Récupère toutes les réservations jusqu'à aujourd'hui
+    reservations = Reserver.objects.filter(
+        client=request.user
+    ).select_related('cours').order_by('-cours__date')
+    print(reservations)
     cours_reserves = []
-    for reservation in reservations:
-        cours = reservation.cours
-        # Détermine la situation du client
-        if str(request.user.id) in (cours.list_principale or '').split(','):
-            situation = "Liste principale"
-        elif str(request.user.id) in (cours.list_attendee or '').split(','):
-            situation = "Liste dattente"
-        else:
-            situation = "Non confirmé"
-        
-        cours_reserves.append({
-            'id_cours': cours.id_cours,
-            'date': cours.date,
-            'situation': situation,
-            'cours_obj': cours  # Objet complet au cas où
-        })
-    
-    return render(request, 'client/mes_reservations.html', {
+    if reservations:
+        for reservation in reservations:
+            cours = reservation.cours
+
+        # Vérifie si l'utilisateur est dans la liste principale
+            if user_id_str in (cours.list_principale or '').split(','):
+                situation = "Liste principale"
+            else :
+                situation = "Liste dattende"
+            cours_reserves.append({
+                 'nom':cours.nom,
+                'id_cours': reservation.id,
+                'date': cours.date,
+                'situation': situation,
+                'cours_obj': cours
+            })
+       
+        return render(request, 'client/mes_reservations.html', {
         'cours_reserves': cours_reserves,
-        'title': 'Mes Réservations de Cours'
-    })
+        'title': 'Mes Cours '
+           })
+    else:
+        return render(request, 'client/mes_reservations.html')
+    
+
+
+
 
 def abonnements(request):
     abonnements = Abonnement.objects.all()
     return render(request, 'gym_management/abonnements.html', {'abonnements': abonnements})
 
+
+ # à créer si ce n’est pas fait
+
 def client_profile(request, client_id):
-    # Récupère le client par son ID
     client = get_object_or_404(User, id_user=client_id)
-    
-    # Rends la page avec les informations du client
-    return render(request, 'client/client_profile.html', {'client': client})
+    dernier_suivi = SuiviPhysique.objects.filter(client=client).order_by('-date').first()
+    dernier_perf = Performance_Objectif.objects.filter(client=client).order_by('-date_creation').first()
+    dernier_objectif = None
+    dernier_suivi = None
+
+    if dernier_perf:
+        dernier_objectif = dernier_perf.objectif
+
+    # Récupère le dernier suivi physique lié à cet objectif
+    if dernier_objectif:
+        dernier_suivi = SuiviPhysique.objects.filter(
+            client=client,
+            objectif=dernier_objectif
+        ).order_by('-date').first()
+
+    context = {
+        'client': client,
+        'dernier_objectif': dernier_objectif,
+        'dernier_suivi': dernier_suivi,}
+    return render(request, 'client/client_profile.html', context)
+
+  
 
 #===================================================
-def tableau_de_bord(request):
-    poids = Poids.objects.filter(user=request.user).order_by('-date')
-    performances = Performance_Objectif.objects.filter(user=request.user)
-    absences = Absence.objects.filter(user=request.user)
-    objectifs = Objectif.objects.filter(user=request.user)
-    seances = Seance.objects.filter(user=request.user)
+def tableau_bord(request):
+    user = request.user
 
-    return render(request, "dashboard/index.html", {
-        "poids": poids,
-        "performances": performances,
-        "absences": absences,
-        "objectifs": objectifs,
-        "seances": seances
-    })
+    
+
+#==================
+@login_required
+def AnnulerAbon(request,id):
+    participation = Participer.objects.filter(
+    abonnement_id=id,
+    client=request.user,
+    est_actif=True  # optionnel : seulement si tu veux ceux qui sont actifs
+            ).update(est_actif=False)
+ 
+    return client_dashboard(request)
+
+#=========================================
+
+@login_required
+def statistiques_physiques(request):
+    # views.py
+
+
+    suivis = SuiviPhysique.objects.filter(client=request.user).order_by('date')
+
+    # Données pour Chart.js (IMC)
+    labels = [s.date.strftime("%Y-%m-%d") for s in suivis]
+    imc_data = [s.imc for s in suivis]
+    force_data = [s.force_totale_max or 0 for s in suivis]
+    fc_data = [s.frequence_cardiaque_repos or 0 for s in suivis]
+
+    context = {
+        'labels_json': json.dumps(labels),
+        'imc_data_json': json.dumps(imc_data),
+        'force_data_json': json.dumps(force_data),
+        'fc_data_json': json.dumps(fc_data),
+    }
+    return render(request, 'fitness/statistiques.html', context)
+
+
+
+def mes_objectifs(request):
+    # Récupérer toutes les performances du client connecté
+    performances = Performance_Objectif.objects.filter(client=request.user)
+    return render(request, 'client/objectifs.html', {'performances': performances})
+
+def ajouter_objectif(request):
+    return render(request, 'client/ajouter_objectif.html')
+
+
+
+@login_required
+def update_fitness_info(request, client_id):
+    try:
+        client = User.objects.get(id_user=client_id)
+    except User.DoesNotExist:
+        return redirect('error_page')  # Page d'erreur si le client n'existe pas
+
+    # Récupère le dernier objectif du client via Performance_Objectif
+    dernier_perf = Performance_Objectif.objects.filter(client=client).order_by('-date_creation').first()
+    dernier_objectif = dernier_perf.objectif if dernier_perf and hasattr(dernier_perf, 'objectif') else None
+
+    if request.method == 'POST':
+        # Récupérer les données du formulaire
+        taille = float(request.POST.get('taille'))
+        poids = float(request.POST.get('masse_musculaire'))
+        squat_max_kg = float(request.POST.get('squat_max_kg')) if request.POST.get('squat_max_kg') else None
+        bench_press_max_kg = float(request.POST.get('bench_press_max_kg')) if request.POST.get('bench_press_max_kg') else None
+        frequence_cardiaque_repos = int(request.POST.get('frequence_cardiaque_repos')) if request.POST.get('frequence_cardiaque_repos') else None
+
+        # Créer un nouveau suivi physique lié au dernier objectif
+        nouveau_suivi = SuiviPhysique(
+            client=client,
+            taille_cm=taille,
+            poids_kg=poids,
+            squat_max_kg=squat_max_kg,
+            bench_press_max_kg=bench_press_max_kg,
+            frequence_cardiaque_repos=frequence_cardiaque_repos,
+            objectif=dernier_objectif  # On lie le suivi au dernier objectif
+        )
+        nouveau_suivi.save()
+
+        return redirect('client_profile', client_id=client.id_user)
+
+    return redirect('client_profile', client_id=client.id_user) 
+
+
+#+++++++++++++++++++
+ # Importez votre modèle Cours
+
+def details_cours(request, cours_id):
+    # Récupère le cours ou renvoie une 404 si non trouvé
+    cours = get_object_or_404(CoursLimite, id_cours=cours_id)
+    
+    # Vous pouvez ajouter ici toute logique supplémentaire
+    context = {
+        'cours': cours,
+        # Ajoutez d'autres variables de contexte si nécessaire
+    }
+    
+    return render(request, 'details_cours.html', context)
+
+#///////////////////////////////////
+@require_POST
+@csrf_exempt
+def voir_notification(request, notification_id):
+    # On récupère tous les objets Recevoir correspondant à l'utilisateur et à la notification
+    recevoir_qs = Recevoir.objects.filter(
+        client=request.user,
+        notification__id_notification=notification_id
+    )
+
+    if not recevoir_qs.exists():
+        return JsonResponse({'status': 'error', 'message': 'Notification non trouvée'}, status=404)
+
+    # Mise à jour en masse
+    recevoir_qs.update(vue=True)
+
+    return JsonResponse({'status': 'success'})
+
+#////////////////////////
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect
+from django.contrib import messages
+
+
+@login_required
+def supprimer_reservation(request, id_cours):
+    reservation = get_object_or_404(Reserver, id=id_cours, client=request.user)
+    
+    reservation.delete()  # Cela déclenchera notre méthode delete() personnalisée
+    
+    messages.success(request, "Réservation supprimée avec succès")
+    return redirect('mes_cours')
+
+
+#====================
+import openai
+from django.conf import settings
+from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
+
+@login_required
+def chatbot(request):
+    if request.method == 'POST':
+        user_message = request.POST.get('message')
+        
+        # Configuration OpenAI
+        openai.api_key = settings.OPENAI_API_KEY
+        
+        prompt = f"""Tu es un expert en fitness et nutrition. Réponds aux questions en français.
+        Questions sur: {user_message}
+        Réponse concise et professionnelle:"""
+        
+        response = openai.ChatCompletion.create(
+            model="gpt-3.5-turbo",
+            messages=[
+                {"role": "system", "content": "Tu es un coach sportif et nutritionniste professionnel."},
+                {"role": "user", "content": user_message}
+            ],
+            max_tokens=150,
+            temperature=0.7
+        )
+        
+        bot_response = response.choices[0].message['content']
+        
+        # Sauvegarder la conversation
+        ChatMessage.objects.create(
+            user=request.user,
+            message=user_message,
+            response=bot_response,
+            is_user=True
+        )
+        
+        return JsonResponse({'response': bot_response})
+    
+    return render(request, 'client/chat.html')
+
+
+from django.http import JsonResponse
+from .kowldg_base import SPORT_KNOWLEDGE
+import openai
+import os
+
+def get_local_response(message):
+    message_lower = message.lower()
+    for category, data in SPORT_KNOWLEDGE.items():
+        for question in data["questions"]:
+            if question in message_lower:
+                return data["reponses"]
+    return None
+
+@login_required
+def chatbot(request):
+    if request.method == 'POST':
+        user_message = request.POST.get('message', '').strip()
+        
+        # 1. Vérifier d'abord la base de connaissances locale
+        local_response = get_local_response(user_message)
+        if local_response:
+            return JsonResponse({'response': local_response, 'source': 'local'})
+        
+        # 2. Si pas trouvé localement, utiliser OpenAI
+        try:
+            openai.api_key = os.getenv('OPENAI_API_KEY')
+            response = openai.ChatCompletion.create(
+                model="gpt-3.5-turbo",
+                messages=[
+                    {"role": "system", "content": "Tu es un coach sportif expert. Réponds en français de manière concise."},
+                    {"role": "user", "content": user_message}
+                ],
+                max_tokens=150,
+                temperature=0.7
+            )
+            bot_response = response.choices[0].message['content']
+            return JsonResponse({'response': bot_response, 'source': 'openai'})
+            
+        except Exception as e:
+            return JsonResponse({'error': str(e)})
+    
+    return render(request, 'client/chat.html')
+
+#+++++++++++++++++
+
+
+# def chatbot_view(request):
+#     if request.method == 'POST':
+#         message = request.POST.get('message')
+#         # Logique pour traiter le message et obtenir une réponse
+#         response = "Voici ma réponse : " + message
+#         return JsonResponse({'response': response})
+#     return render(request, 'client/chat.html')
+#________________________________________________
+
+import openai
+from django.http import JsonResponse
+
+
+# Configurez votre clé d'API OpenAI
+openai.api_key ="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"
+
+
+@csrf_exempt
+def chatbot_view(request):
+    if request.method == 'POST':
+        user_message = request.POST.get('message')
+        bot_response = generate_response(user_message)
+        return JsonResponse({'response': bot_response})
+    return render(request, 'client/chat.html')
+
+
+from openai.error import RateLimitError, AuthenticationError, APIError, Timeout, InvalidRequestError
+
+def generate_response(user_message):
+    try:
+        response = openai.ChatCompletion.create(
+            model="gpt-3.5-turbo",  # ou "gpt-4" si activé
+            messages=[
+                {"role": "system", "content": "Tu es un assistant utile."},
+                {"role": "user", "content": user_message}
+            ]
+        )
+        return response.choices[0].message['content']
+    
+    except RateLimitError:
+        return "⚠️ Erreur : quota dépassé ou trop de requêtes. Vérifiez votre compte OpenAI."
+    
+    except AuthenticationError:
+        return "❌ Erreur : clé API invalide ou manquante."
+    
+    except InvalidRequestError as e:
+        return f"❗ Requête invalide : {str(e)}"
+    
+    except Timeout:
+        return "⏱️ Temps de réponse dépassé. Réessayez plus tard."
+    
+    except APIError as e:
+        return f"💥 Erreur de l'API OpenAI : {str(e)}"
+    
+    except Exception as e:
+        return f"❓ Erreur inconnue : {str(e)}"

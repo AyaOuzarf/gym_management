@@ -1,44 +1,283 @@
-{% extends 'base2.html' %}
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
-{% block content %}
+<style>
+    /* Couleurs modernes */
+    :root {
+        --primary: #FF6B35;
+        --primary-light: #FFE8E0;
+        --primary-dark: #CC4F25;
+        --dark: #1A1A1A;
+        --light: #F8F9FA;
+        --gray: #6C757D;
+        --light-gray: #E9ECEF;
+    }
 
-<h2>{{ title }}</h2>
+    /* Typographie */
+    body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        color: var(--dark);
+    }
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>ID Cours</th>
-            <th>Date</th>
-            <th>Situation</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for cours in cours_reserves %}
-        <tr>
-            <td>{{ cours.id_cours }}</td>
-            <td>{{ cours.date|date:"d/m/Y" }}</td>
-            <td>
-                <span class="badge 
-                    {% if cours.situation == 'Liste principale' %}bg-success
-                    {% elif cours.situation == 'Liste dattente' %}bg-warning
-                    {% else %}bg-secondary{% endif %}">
-                    {{ cours.situation }}
-                </span>
-            </td>
-            <td>
-                {% if cours.situation == 'Liste dattente' %}
-                <button class="btn btn-sm btn-outline-danger">Annuler</button>
-                {% else %}
-                <button class="btn btn-sm btn-outline-primary">Détails</button>
-                {% endif %}
-            </td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="4">Aucune réservation trouvée</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-{% endblock %}
+    /* Structure */
+    .reservations-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .reservations-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    .reservations-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .reservations-subtitle {
+        color: var(--gray);
+        font-size: 1.1rem;
+    }
+
+    /* Tableau */
+    .reservations-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .reservations-table thead th {
+        background-color: var(--dark);
+        color: white;
+        padding: 1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+    }
+
+    .reservations-table tbody tr {
+        transition: all 0.2s ease;
+    }
+
+    .reservations-table tbody tr:not(:last-child) {
+        border-bottom: 1px solid var(--light-gray);
+    }
+
+    .reservations-table tbody tr:hover {
+        background-color: var(--primary-light);
+    }
+
+    .reservations-table td {
+        padding: 1.25rem 1rem;
+        vertical-align: middle;
+    }
+
+    /* Badges */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .status-main {
+        background-color: rgba(40, 167, 69, 0.1);
+        color: #28A745;
+        border: 1px solid rgba(40, 167, 69, 0.3);
+    }
+
+    .status-waiting {
+        background-color: rgba(255, 193, 7, 0.1);
+        color: #FFC107;
+        border: 1px solid rgba(255, 193, 7, 0.3);
+    }
+
+    /* Boutons */
+    .btn {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-weight: 500;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s ease;
+        border: 2px solid transparent;
+    }
+
+    .btn-primary {
+        background-color: var(--primary);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: var(--primary-dark);
+        transform: translateY(-1px);
+    }
+
+    .btn-outline {
+        background-color: transparent;
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    .btn-outline:hover {
+        background-color: var(--primary);
+        color: white;
+    }
+
+    .btn-dark {
+        background-color: var(--dark);
+        color: white;
+    }
+
+    .btn-dark:hover {
+        background-color: #333;
+        transform: translateY(-1px);
+    }
+
+    /* État vide */
+    .empty-state {
+        padding: 3rem 0;
+        text-align: center;
+    }
+
+    .empty-state-icon {
+        font-size: 3rem;
+        color: var(--primary);
+        margin-bottom: 1rem;
+    }
+
+    .empty-state-text {
+        color: var(--gray);
+        margin-bottom: 1.5rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .reservations-table thead {
+            display: none;
+        }
+        
+        .reservations-table tr {
+            display: block;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .reservations-table td {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+        }
+        
+        .reservations-table td::before {
+            content: attr(data-label);
+            font-weight: 600;
+            color: var(--dark);
+            margin-right: 1rem;
+        }
+        
+        .action-buttons {
+            justify-content: flex-end;
+        }
+    }
+</style>
+
+<div class="reservations-container">
+    <div class="reservations-header">
+        <h1 class="reservations-title">Mes Réservations</h1>
+        <p class="reservations-subtitle">Gérez vos cours réservés</p>
+    </div>
+
+    <table class="reservations-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Nom</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cours in cours_reserves %}
+            <tr>
+                <td data-label="Date">{{ cours.date|date:"d/m/Y" }}</td>
+                <td data-label="Horaire">{{ cours.nom }}</td>
+                <td data-label="Statut">
+                    <span class="status-badge {% if cours.situation == 'Liste principale' %}status-main{% else %}status-waiting{% endif %}">
+                        <i class="bi {% if cours.situation == 'Liste principale' %}bi-check-circle-fill{% else %}bi-hourglass{% endif %}"></i>
+                        {{ cours.situation }}
+                    </span>
+                </td>
+                <td data-label="Actions">
+                    <div class="action-buttons">
+                        
+                            <a class="btn btn-outline" href="{% url 'annulercours' cours.id_cours %}">
+    <i class="bi bi-x-circle"></i> Annuler
+</a>
+                       
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">
+                    <div class="empty-state">
+                        <i class="bi bi-calendar-x empty-state-icon"></i>
+                        <p class="empty-state-text">Aucune réservation trouvée</p>
+                        <a href="{%url 'réservation'%}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Réserver un cours
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function afficherDetails(coursId) {
+        window.location.href = `/cours/${coursId}/details/`;
+    }
+
+    function annulerReservation(coursId) {
+        if (confirm("Êtes-vous sûr de vouloir annuler cette réservation ?")) {
+            fetch(`/api/reservations/${coursId}/annuler/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert("Réservation annulée avec succès !");
+                    location.reload();
+                } else {
+                    alert("Erreur : " + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("Une erreur est survenue");
+            });
+        }
+    }
+</script>

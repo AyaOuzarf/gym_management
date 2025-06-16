@@ -19,9 +19,46 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 {% load static %}
 <link rel="stylesheet" href="{% static 'css/activité_style.css' %}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 </head>
 <body>
+<style>/* Bouton déclencheur */
+.chatbot-icon {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: #0d6efd;
+  color: white;
+  padding: 15px;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 1000;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
 
+.chatbot-window {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  width: 400px;
+  height: 500px;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+  z-index: 999;
+}
+
+.chatbot-window iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.d-none {
+  display: none;
+}
+</style>
     <!-- Navbar -->
     {% include 'includes/navbardash.html' %}
 
@@ -29,6 +66,15 @@
     <div class="{{ container_class|default:'container' }}">
         {% block content %}{% endblock %}
     </div>
+<!-- Bouton flottant -->
+<a href="{% url 'chatpage' %}" class="chatbot-icon" id="chatbotTrigger">
+  <i class="bi bi-robot fs-3"></i>
+</a>
+
+
+
+
+  
 
     <!-- Pied de page -->
     {% include 'includes/footer.html' %}
@@ -37,6 +83,8 @@
     <script src="{% static 'js/jquery.min.js' %}"></script>
     <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
     <script src="{% static 'js/main.js' %}"></script>
+
+
 
 </body>
 </html>

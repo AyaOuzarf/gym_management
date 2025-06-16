@@ -1,13 +1,21 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Espace Personnel - {{ utilisateur.nom }} | FitHub</title>
+  
+  <!-- Polices -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Bibliothèques CSS -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  
   <style>
     :root {
+      /* Couleurs */
       --primary: #4361ee;
       --primary-light: #e0e7ff;
       --secondary: #3f37c9;
@@ -24,10 +32,13 @@
       --gray: #6b7280;
       --light-gray: #f3f4f6;
       --sidebar: #1e1e2f;
+      
+      /* Ombres */
       --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
       --card-shadow-hover: 0 10px 15px rgba(0, 0, 0, 0.1);
     }
 
+    /* Reset et base */
     * {
       margin: 0;
       padding: 0;
@@ -38,29 +49,39 @@
       font-family: 'Inter', sans-serif;
       background-color: var(--light-gray);
       color: var(--dark);
-      display: flex;
-      min-height: 100vh;
       line-height: 1.6;
     }
 
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* Layout principal */
+    .dashboard-container {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Sidebar */
     .sidebar {
-      width: 280px;
+      width: 260px;
       background-color: var(--sidebar);
       color: white;
       padding: 2rem 1.5rem;
-      display: flex;
-      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
       transition: all 0.3s ease;
-      position: relative;
-      z-index: 100;
     }
 
     .sidebar-header {
       display: flex;
       align-items: center;
       gap: 1rem;
-      margin-bottom: 2.5rem;
-      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
@@ -73,9 +94,9 @@
     }
 
     .profile-info h3 {
+      font-size: 1.1rem;
       font-weight: 600;
       margin-bottom: 0.25rem;
-      font-size: 1.1rem;
     }
 
     .status {
@@ -96,13 +117,13 @@
     }
 
     .nav-menu {
-      flex: 1;
       margin-top: 1rem;
     }
 
     .nav-item {
       margin-bottom: 0.5rem;
       border-radius: 8px;
+      overflow: hidden;
       transition: all 0.2s ease;
     }
 
@@ -115,7 +136,6 @@
       align-items: center;
       padding: 0.75rem 1rem;
       color: rgba(255, 255, 255, 0.8);
-      text-decoration: none;
       font-weight: 500;
       font-size: 0.95rem;
     }
@@ -133,6 +153,7 @@
       font-weight: 600;
     }
 
+    /* Contenu principal */
     .main-content {
       flex: 1;
       padding: 2.5rem;
@@ -149,8 +170,6 @@
     .page-title h1 {
       font-size: 1.8rem;
       font-weight: 700;
-      color: var(--dark);
-      margin-bottom: 0.5rem;
     }
 
     .page-title p {
@@ -164,18 +183,23 @@
       gap: 1.5rem;
     }
 
-    .notification-bell {
+    /* Notifications */
+    .notification-area {
       position: relative;
-      cursor: pointer;
-      color: var(--gray);
-      transition: all 0.2s ease;
     }
 
-    .notification-bell:hover {
+    .notification-icon {
+      font-size: 1.25rem;
+      color: var(--gray);
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .notification-icon:hover {
       color: var(--dark);
     }
 
-    .badge {
+    .notification-badge {
       position: absolute;
       top: -6px;
       right: -6px;
@@ -191,11 +215,39 @@
       font-weight: 600;
     }
 
+    .notifications-dropdown {
+      position: absolute;
+      right: 0;
+      top: 40px;
+      width: 300px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      z-index: 100;
+      display: none;
+    }
+
+    .notification-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .notification-item:hover {
+      background-color: #f8f9fa;
+    }
+
+    .notification-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Profil utilisateur */
     .user-profile {
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      cursor: pointer;
     }
 
     .user-avatar {
@@ -206,18 +258,14 @@
       border: 2px solid var(--primary-light);
     }
 
-    .user-name {
-      font-weight: 500;
-      font-size: 0.95rem;
-    }
-
-    .dashboard-cards {
+    /* Grille du dashboard */
+    .dashboard-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(12, 1fr);
       gap: 1.5rem;
-      margin-bottom: 2.5rem;
     }
 
+    /* Cartes */
     .card {
       background-color: white;
       border-radius: 12px;
@@ -242,7 +290,6 @@
     .card-title {
       font-size: 1.1rem;
       font-weight: 600;
-      color: var(--dark);
     }
 
     .card-icon {
@@ -256,10 +303,19 @@
       font-size: 1.2rem;
     }
 
+    .bg-primary { background-color: var(--primary); }
+    .bg-success { background-color: var(--success); }
+    .bg-warning { background-color: var(--warning); }
+    .bg-info { background-color: var(--info); }
+    .bg-danger { background-color: var(--danger); }
+    .bg-accent { background-color: var(--accent); }
+
+    /* Contenu des cartes */
     .card-content {
       margin-top: 0.5rem;
     }
 
+    /* Liste des sessions */
     .session-list {
       list-style: none;
     }
@@ -268,8 +324,8 @@
       padding: 0.85rem 0;
       border-bottom: 1px solid rgba(0, 0, 0, 0.05);
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       transition: all 0.2s ease;
     }
 
@@ -286,7 +342,6 @@
 
     .session-date {
       font-weight: 500;
-      color: var(--dark);
       font-size: 0.95rem;
     }
 
@@ -296,6 +351,7 @@
       margin-top: 0.15rem;
     }
 
+    /* Badges */
     .session-badge {
       display: inline-block;
       padding: 0.25rem 0.5rem;
@@ -320,6 +376,7 @@
       color: var(--warning);
     }
 
+    /* États vides */
     .empty-state {
       text-align: center;
       padding: 1.5rem 0;
@@ -332,19 +389,16 @@
       color: var(--light-gray);
     }
 
-    .empty-state p {
-      margin-top: 0.5rem;
-    }
-
+    /* Boutons */
     .btn {
       display: inline-block;
       padding: 0.5rem 1rem;
       border-radius: 6px;
       font-weight: 500;
       font-size: 0.9rem;
-      text-decoration: none;
       transition: all 0.2s ease;
       cursor: pointer;
+      text-align: center;
     }
 
     .btn-primary {
@@ -367,77 +421,208 @@
       text-decoration: underline;
     }
 
-    .progress-container {
+    .full-width {
+      display: block;
+      width: 100%;
       margin-top: 1.5rem;
+    }
+
+    .view-all {
+      display: block;
+      text-align: right;
+      margin-top: 0.5rem;
+    }
+
+    /* Barre de progression */
+    .progress-container {
+      margin: 1rem 0;
     }
 
     .progress-title {
       display: flex;
       justify-content: space-between;
       margin-bottom: 0.5rem;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       color: var(--gray);
     }
 
     .progress-bar {
       height: 8px;
+      background-color: var(--light-gray);
       border-radius: 4px;
-      background-color: #e5e7eb;
       overflow: hidden;
     }
 
     .progress-fill {
       height: 100%;
-      border-radius: 4px;
       background-color: var(--primary);
-      width: 75%;
+      border-radius: 4px;
+      transition: width 0.5s ease;
     }
 
+    /* Grille de statistiques */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 1rem;
-      margin-top: 1rem;
+      text-align: center;
     }
 
     .stat-item {
-      text-align: center;
-      padding: 0.75rem;
-      background-color: var(--light-gray);
-      border-radius: 8px;
+      padding: 0.5rem;
     }
 
     .stat-value {
-      font-size: 1.2rem;
+      font-size: 1.5rem;
       font-weight: 700;
-      color: var(--dark);
+      margin-bottom: 0.25rem;
     }
 
     .stat-label {
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       color: var(--gray);
-      margin-top: 0.25rem;
     }
 
-    /* Responsive adjustments */
+    /* Abonnement */
+    .subscription-info {
+      margin-bottom: 1.5rem;
+    }
+
+    .subscription-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .subscription-type {
+      font-size: 0.9rem;
+      color: var(--gray);
+    }
+
+    /* Style pour le dropdown des notifications */
+    .dropdown-menu.notifications {
+        width: 350px;
+        max-height: 400px;
+        overflow-y: auto;
+        padding: 0;
+    }
+
+    .dropdown-menu.notifications .dropdown-item {
+        white-space: normal;
+        padding: 0.75rem 1.25rem;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .dropdown-menu.notifications .dropdown-item:last-child {
+        border-bottom: none;
+    }
+
+    .dropdown-menu.notifications .dropdown-header {
+        padding: 0.5rem 1.25rem;
+        font-weight: 600;
+        background-color: #f8f9fa;
+    }
+
+    .notification-bell {
+        position: relative;
+        color: var(--gray);
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+
+    .notification-bell:hover {
+        color: var(--dark);
+    }
+
+    .notification-bell .badge {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        background-color: var(--danger);
+        color: white;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+
+    .subscription-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+    }
+
+    .status-active {
+      font-size: 0.9rem;
+      color: var(--success);
+      font-weight: 500;
+    }
+
+    /* Formulaires inline */
+    .inline-form {
+      display: inline;
+    }
+
+    .icon-button {
+      border: none;
+      background: none;
+      color: var(--primary);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* Disposition des cartes */
+    .card-wide {
+      grid-column: span 8;
+    }
+
+    .card-medium {
+      grid-column: span 6;
+    }
+
+    .card-small {
+      grid-column: span 4;
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .card-wide {
+        grid-column: span 12;
+      }
+      .card-medium {
+        grid-column: span 6;
+      }
+      .card-small {
+        grid-column: span 6;
+      }
+    }
+
     @media (max-width: 992px) {
       .sidebar {
         width: 80px;
         padding: 1rem 0.5rem;
-        align-items: center;
       }
-      
-      .sidebar-header, .nav-link {
-        justify-content: center;
-      }
-      
-      .profile-info, .nav-link span {
+      .sidebar-header,
+      .nav-link span {
         display: none;
       }
-      
+      .nav-link {
+        justify-content: center;
+        padding: 0.75rem 0;
+      }
       .nav-link i {
         margin-right: 0;
         font-size: 1.3rem;
+      }
+      
+      .card-medium,
+      .card-small {
+        grid-column: span 12;
       }
     }
 
@@ -445,42 +630,29 @@
       body {
         flex-direction: column;
       }
-      
       .sidebar {
         width: 100%;
+        height: auto;
+        position: fixed;
+        bottom: 0;
         flex-direction: row;
         padding: 1rem;
-        align-items: center;
+        z-index: 1000;
       }
-      
-      .sidebar-header {
-        margin-bottom: 0;
-        padding-bottom: 0;
-        border-bottom: none;
-        margin-right: 1rem;
-      }
-      
-      .profile-img {
-        width: 40px;
-        height: 40px;
-      }
-      
       .nav-menu {
         display: flex;
+        justify-content: space-around;
         margin-top: 0;
-        margin-left: auto;
       }
-      
       .nav-item {
         margin-bottom: 0;
-        margin-right: 0.5rem;
       }
-      
       .main-content {
         padding: 1.5rem;
+        margin-bottom: 60px;
       }
       
-      .dashboard-cards {
+      .stats-grid {
         grid-template-columns: 1fr;
       }
       
@@ -495,381 +667,502 @@
         align-items: flex-start;
         gap: 1rem;
       }
-      
       .user-actions {
         width: 100%;
-        justify-content: space-between;
+        justify-content: flex-end;
       }
+    }
+
+    /* Styles ajoutés pour les notifications */
+    .toast-notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 300px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 1100;
+      opacity: 0;
+      transform: translateY(-20px);
+      transition: all 0.3s ease;
+    }
+    .toast-header {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .toast-body {
+      padding: 1rem;
+    }
+    .toast-close {
+      background: none;
+      border: none;
+      font-size: 1.25rem;
+      cursor: pointer;
     }
   </style>
 </head>
+
 <body>
+  <div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        {% if utilisateur.image_profil %}
+          <img src="{{ utilisateur.image_profil.url }}" alt="Profile" class="profile-img">
+        {% else %}
+          <img src="{% static 'images/default-profile.jpg' %}" alt="Profile" class="profile-img">
+        {% endif %}
+        <div class="profile-info">
+          <h3>{{ utilisateur.nom }}</h3>
+          <div class="status">En ligne</div>
+        </div>
+      </div>
 
-  <!-- Sidebar Navigation -->
-  <aside class="sidebar">
-    <div class="sidebar-header">
-      {% if utilisateur.image_profil %}
-      <img src="{{ utilisateur.image_profil.url }}" alt="Profile" class="profile-img" id="profileImage">
-      {% else %}
-      <img src="/media/profile_images/default.jpg" alt="Profile" class="profile-img" id="profileImage">
-      {% endif %}
-      <div class="profile-info">
-        <h3>{{ utilisateur.nom }}</h3>
-        <div class="status">En ligne</div>
-      </div>
-    </div>
-    
-    <nav class="nav-menu">
-      <div class="nav-item">
-        <a href="{% url 'home_dashboard' %}" class="nav-link active">
-          <i class="fas fa-home"></i>
-          <span>Accueil</span>
-        </a>
-      </div>
-      <div class="nav-item">
-        <a href="#" class="nav-link">
-          <i class="fas fa-calendar"></i>
-          <span>Calendrier</span>
-        </a>
-      </div>
-      <div class="nav-item">
-        <a href="{% url 'abonnements' %}" class="nav-link">
-          <i class="fas fa-credit-card"></i>
-          <span>Abonnements</span>
-        </a>
-      </div>
-      <div class="nav-item">
-        <a href="{% url 'mes_cours' %}" class="nav-link">
-          <i class="fas fa-dumbbell"></i>
-          <span>Cours</span>
-        </a>
-      </div>
-      <div class="nav-item">
-        <a href="{% url 'client_profile' client_id=utilisateur.id_user %}" class="nav-link">
-          <i class="fas fa-user-cog"></i>
-          <span>Mon Profil</span>
-        </a>
-      </div>
-      <div class="nav-item">
-        <a href="{% url 'logout' %}" class="nav-link">
-          <i class="fas fa-sign-out-alt"></i>
-          <span>Déconnexion</span>
-        </a>
-      </div>
-    </nav>
-    
-    
-  </aside>
-
-  <!-- Main Content Area -->
-  <main class="main-content">
-    <div class="header">
-      <div class="page-title">
-        <h1><p>Bienvenue sur votre espace personnel</p></h1>
-        
-      </div>
-      
-      <div class="user-actions">
-        <div class="notification-bell">
-          <i class="fas fa-bell"></i>
-          {% if nombre_notifications >= 0 %}
-            <span class="badge">{{ nombre_notifications }}</span>
-          {% endif %}
+      <nav class="nav-menu">
+        <div class="nav-item">
+          <a href="{% url 'home_dashboard' %}" class="nav-link active">
+            <i class="fas fa-home"></i>
+            <span>Accueil</span>
+          </a>
         </div>
-        
-        <div class="user-profile">
-          {% if utilisateur.image_profil %}
-          <img src="{{ utilisateur.image_profil.url }}" alt="User" class="user-avatar">
-          {% else %}
-          <img src="/media/profile_images/default.jpg" alt="User" class="user-avatar">
-          {% endif %}
-          <span class="user-name">{{ utilisateur.nom }}</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Dashboard Cards -->
-    <div class="dashboard-cards">
-      <!-- Prochaine Séance Card -->
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">Prochaine Séance</h3>
-          <div class="card-icon" style="background-color: var(--warning);">
-            <i class="fas fa-calendar-check"></i>
-          </div>
-        </div>
-        
-        <div class="card-content">
-          {% if prochaines_seances %}
-            <ul class="session-list">
-              {% for eff in prochaines_seances|slice:":3" %}
-                <li class="session-item">
-                  <div>
-                    <div class="session-date">{{ eff.seance.date|date:"d F Y" }}</div>
-                    <div class="session-type">{{ eff.seance.objectif }}</div>
-                    <span class="session-badge badge-warning">À venir</span>
-                  </div>
-                  <i class="fas fa-chevron-right" style="color: var(--gray);"></i>
-                </li>
-              {% endfor %}
-            </ul>
-            {% if prochaines_seances|length > 3 %}
-              <a href="#" class="btn-link" style="display: block; text-align: right; margin-top: 0.5rem;">
-                Voir toutes ({{ prochaines_seances|length }}) <i class="fas fa-arrow-right"></i>
-              </a>
-            {% endif %}
-          {% else %}
-            <div class="empty-state">
-              <i class="far fa-calendar"></i>
-              <p>Aucune séance prévue</p>
-              <a href="{% url 'mes_cours' %}" class="btn btn-primary" style="margin-top: 1rem;">
-                Réserver une séance
-              </a>
-            </div>
-          {% endif %}
-        </div>
-      </div>
-      
-      <!-- Abonnement Card -->
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">Votre Abonnement</h3>
-          <div class="card-icon" style="background-color: var(--primary);">
+        <div class="nav-item">
+          <a href="{% url 'mes_abonnements' %}" class="nav-link">
             <i class="fas fa-credit-card"></i>
-          </div>
-        </div>
-        
-        <div class="card-content">
-          {% if abonnement_actif %}
-            <div style="margin-bottom: 1.5rem;">
-              <div style="font-size: 1.2rem; font-weight: 700; color: var(--dark); margin-bottom: 0.25rem;">
-                {{ abonnement_actif.abonnement.nom_abonnement }}
-              </div>
-              <div style="color: var(--gray); font-size: 0.9rem;">
-                {{ abonnement_actif.abonnement.type }}
-              </div>
-            </div>
-            
-            <div class="progress-container">
-              <div class="progress-title">
-                <span>Jours restants</span>
-                <span>12/30</span>
-              </div>
-              <div class="progress-bar">
-                <div class="progress-fill" style="width: 40%;"></div>
-              </div>
-            </div>
-            
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem;">
-              <span style="font-size: 0.9rem; color: var(--success); font-weight: 500;">
-                <i class="fas fa-check-circle"></i> Actif
-              </span>
-              <a href="{% url 'abonnements' %}" class="btn-link">
-                Gérer <i class="fas fa-arrow-right"></i>
-              </a>
-            </div>
-          {% else %}
-            <div class="empty-state">
-              <i class="far fa-credit-card"></i>
-              <p>Aucun abonnement actif</p>
-              <a href="{% url 'abonnements' %}" class="btn btn-primary" style="margin-top: 1rem;">
-                Souscrire un abonnement
-              </a>
-            </div>
-          {% endif %}
-        </div>
-      </div>
-      
-      <!-- Statistiques Card -->
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">Vos Statistiques</h3>
-          <div class="card-icon" style="background-color: var(--success);">
-            <i class="fas fa-chart-line"></i>
-          </div>
-        </div>
-        
-        <div class="card-content">
-          <div class="stats-grid">
-            <div class="stat-item">
-              <div class="stat-value">12</div>
-              <div class="stat-label">Séances</div>
-            </div>
-            <div class="stat-item">
-              <div class="stat-value">85%</div>
-              <div class="stat-label">Assiduité</div>
-            </div>
-            <div class="stat-item">
-              <div class="stat-value">4</div>
-              <div class="stat-label">Cours</div>
-            </div>
-            <div class="stat-item">
-              <div class="stat-value">-2kg</div>
-              <div class="stat-label">Progrès</div>
-            </div>
-          </div>
-          
-          <a href="{% url 'client_profile' client_id=utilisateur.id_user %}" class="btn btn-primary" style="display: block; text-align: center; margin-top: 1.5rem;">
-            Voir mes progrès détaillés
+            <span>Abonnements</span>
           </a>
         </div>
-      </div>
-    </div>
-
-    <!-- Deuxième ligne de cartes -->
-    <div class="dashboard-cards" style="margin-top: 1.5rem;">
-      <!-- Cours Actifs Card -->
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">Vos Cours Réservés</h3>
-          <div class="card-icon" style="background-color: var(--info);">
+        <div class="nav-item">
+          <a href="{% url 'mes_cours' %}" class="nav-link">
             <i class="fas fa-dumbbell"></i>
-          </div>
+            <span>Cours</span>
+          </a>
+        </div>
+        <div class="nav-item">
+          <a href="{% url 'client_profile' client_id=utilisateur.id_user %}" class="nav-link">
+            <i class="fas fa-user-cog"></i>
+            <span>Mon Profil</span>
+          </a>
+        </div>
+        <div class="nav-item">
+          <a href="{% url 'logout' %}" class="nav-link">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Déconnexion</span>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="header">
+        <div class="page-title">
+          <h1>Bienvenue sur votre espace personnel</h1>
         </div>
         
-        <div class="card-content">
-          {% if cours_reserves %}
-            <ul class="session-list">
-              {% for r in cours_reserves|slice:":2" %}
-                <li class="session-item">
-                  <div>
-                    <div class="session-date">{{ r.cours.date|date:"d F Y" }}</div>
-                    <div class="session-type">{{ r.cours.nom_cours }}</div>
-                    {% if r.cours.date >= now %}
-                      <span class="session-badge badge-primary">Confirmé</span>
-                    {% else %}
-                      <span class="session-badge badge-success">Terminé</span>
-                    {% endif %}
-                  </div>
-                  <i class="fas fa-chevron-right" style="color: var(--gray);"></i>
-                </li>
-              {% endfor %}
-            </ul>
+        <div class="user-actions">
+          <div class="notification-area">
+            <div class="notification-icon" onclick="toggleNotifications()">
+              <i class="fas fa-bell"></i>
+              {% if nombre_notifications > 0 %}
+                <span class="notification-badge">{{ nombre_notifications }}</span>
+              {% endif %}
+            </div>
             
-            {% if cours_reserves|length > 2 %}
-              <a href="{% url 'mes_cours' %}" class="btn-link" style="display: block; text-align: right; margin-top: 0.5rem;">
-                Voir tous ({{ cours_reserves|length }}) <i class="fas fa-arrow-right"></i>
-              </a>
+            <div id="notificationsBox" class="notifications-dropdown">
+              {% for notif in notifications %}
+                <div class="notification-item" data-id="{{ notif.notification.id_notification }}" 
+                     onclick="showNotificationDetail('{{ notif.notification.id_notification}}', '{{ notif.notification.contenu|escapejs }}')">
+                  <span>Un alerte de {{notif.notification.source}} {{ notif.notification.contenu|truncatechars:40 }}</span>
+                  <small class="text-muted">{{ notif.notification.date}}</small>
+                </div>
+              {% empty %}
+                <div class="notification-item text-muted text-center">Aucune notification.</div>
+              {% endfor %}
+            </div>
+          </div>
+          
+          <div class="user-profile">
+            {% if utilisateur.image_profil %}
+              <img src="{{ utilisateur.image_profil.url }}" alt="User" class="user-avatar">
+            {% else %}
+              <img src="{% static 'images/default-profile.jpg' %}" alt="User" class="user-avatar">
             {% endif %}
-          {% else %}
-            <div class="empty-state">
-              <i class="far fa-calendar-times"></i>
-              <p>Aucun cours réservé</p>
-              <a href="{% url 'mes_cours' %}" class="btn btn-primary" style="margin-top: 1rem;">
-                Explorer les cours
-              </a>
-            </div>
-          {% endif %}
+          </div>
         </div>
       </div>
-      
-      <!-- Objectifs Card -->
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">Vos Objectifs</h3>
-          <div class="card-icon" style="background-color: var(--danger);">
-            <i class="fas fa-bullseye"></i>
+
+      <!-- Dashboard Grid -->
+      <div class="dashboard-grid">
+        <!-- Statistiques -->
+        <div class="card card-medium">
+          <div class="card-header">
+            <h3 class="card-title">Vos Statistiques</h3>
+            <div class="card-icon bg-success">
+              <i class="fas fa-chart-line"></i>
+            </div>
+          </div>
+          <div class="card-content">
+            <div class="stats-grid">
+              <div class="stat-item">
+                <div class="stat-value">{{ nb_performances }}</div>
+                <div class="stat-label">Performances</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value">{{ nb_seances }}</div>
+                <div class="stat-label">Séances</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value">{{ assiduite|floatformat:1 }}%</div>
+                <div class="stat-label">Assiduité</div>
+              </div>
+            </div>
+            <a href="{% url 'stati' %}" class="btn btn-primary full-width">
+              Voir toutes les statistiques
+            </a>
           </div>
         </div>
-        
-        <div class="card-content">
-          <div style="margin-bottom: 1.5rem;">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
-              <span style="font-weight: 500;">Perte de poids</span>
-              <span style="color: var(--gray); font-size: 0.9rem;">60%</span>
-            </div>
-            <div class="progress-bar">
-              <div class="progress-fill" style="width: 60%; background-color: var(--danger);"></div>
+
+        <!-- Abonnement -->
+        <div class="card card-medium">
+          <div class="card-header">
+            <h3 class="card-title">Votre Abonnement</h3>
+            <div class="card-icon bg-primary">
+              <i class="fas fa-credit-card"></i>
             </div>
           </div>
-          
-          <div style="margin-bottom: 1.5rem;">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
-              <span style="font-weight: 500;">Musculation</span>
-              <span style="color: var(--gray); font-size: 0.9rem;">35%</span>
-            </div>
-            <div class="progress-bar">
-              <div class="progress-fill" style="width: 35%; background-color: var(--info);"></div>
-            </div>
+          <div class="card-content">
+            {% if abonnement_actif %}
+              <div class="subscription-info">
+                <div class="subscription-name">{{ abonnement_actif.abonnement.nom_abonnement }}</div>
+                <div class="subscription-type">{{ abonnement_actif.abonnement.type }}</div>
+              </div>
+              <div class="progress-container">
+                <div class="progress-title">
+                  <span>Jours restants :</span>
+                  <span>{{ abonnement_actif.jours_restants }}</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: '{{ abonnement_actif.pourcentage_restant }}' px "></div>
+                </div>
+              </div>
+              <div class="subscription-actions">
+                <span class="status-active">
+                  <i class="fas fa-check-circle"></i> Actif
+                </span>
+                <a href="{% url 'AnnulerAbon' id=abonnement_actif.abonnement.id_abonnement %}
+" class="btn-link">
+                  Annuler l'abonnement <i class="fas fa-arrow-right"></i>
+                </a>
+              </div>
+            {% else %}
+              <div class="empty-state">
+                <i class="far fa-credit-card"></i>
+                <p>Aucun abonnement actif</p>
+                <a href="{% url 'abonnement' %}" class="btn btn-primary">
+                  Souscrire un abonnement
+                </a>
+              </div>
+            {% endif %}
           </div>
-          
-          <div>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
-              <span style="font-weight: 500;">Endurance</span>
-              <span style="color: var(--gray); font-size: 0.9rem;">75%</span>
-            </div>
-            <div class="progress-bar">
-              <div class="progress-fill" style="width: 75%; background-color: var(--success);"></div>
-            </div>
-          </div>
-          
-          <a href="{% url 'client_profile' client_id=utilisateur.id_user %}" class="btn btn-primary" style="display: block; text-align: center; margin-top: 1.5rem;">
-            Définir des objectifs
-          </a>
         </div>
+
+        <!-- Prochaines séances -->
+        <div class="card card-wide">
+          <div class="card-header">
+            <h3 class="card-title">Vos Prochaines Séances</h3>
+            <div class="card-icon bg-warning">
+              <i class="fas fa-calendar-check"></i>
+            </div>
+          </div>
+          <div class="card-content">
+            {% if prochaines_seances %}
+              <ul class="session-list">
+                {% for eff in prochaines_seances|slice:":4" %}
+                  <li class="session-item">
+                    <div>
+                      <div class="session-date">{{ eff.seance.date|date:"d F Y" }} à {{ eff.seance.heure_debut|time:"H:i" }}</div>
+                      <div class="session-type">{{ eff.seance.objectif }}</div>
+                      <span class="session-badge badge-warning">À venir</span>
+                    </div>
+                    <a href="{% url 'home_dashboard' %}" class="btn-link">
+                      Détails <i class="fas fa-chevron-right"></i>
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+              {% if prochaines_seances|length > 4 %}
+                <a href="{% url 'mes_seances' %}" class="btn-link view-all">
+                  Voir toutes ({{ prochaines_seances|length }}) <i class="fas fa-arrow-right"></i>
+                </a>
+              {% endif %}
+            {% else %}
+              <div class="empty-state">
+                <i class="far fa-calendar"></i>
+                <p>Aucune séance prévue</p>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Cours réservés -->
+        <div class="card card-small">
+          <div class="card-header">
+            <h3 class="card-title">Vos Cours</h3>
+            <div class="card-icon bg-info">
+              <i class="fas fa-dumbbell"></i>
+            </div>
+          </div>
+          <div class="card-content">
+            {% if cours_reserves %}
+              <ul class="session-list">
+                {% for r in cours_reserves|slice:":2" %}
+                  <li class="session-item">
+                    <div>
+                      <div class="session-date">{{ r.cours.date|date:"d F Y" }}</div>
+                      <div class="session-type">{{ r.cours.nom }}</div>
+                      {% if r.est_confirme %}
+                        <span class="session-badge badge-success">Confirmé</span>
+                      {% else %}
+                        <span class="session-badge badge-warning">En attente</span>
+                      {% endif %}
+                    </div>
+                    <a href="{% url 'details_cours' r.cours.id_cours %}" class="btn-link">
+                      <i class="fas fa-chevron-right"></i>
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+              {% if cours_reserves|length > 2 %}
+                <a href="{% url 'mes_cours' %}" class="btn-link view-all">
+                  Voir tous ({{ cours_reserves|length }}) <i class="fas fa-arrow-right"></i>
+                </a>
+              {% endif %}
+            {% else %}
+              <div class="empty-state">
+                <i class="far fa-calendar-times"></i>
+                <p>Aucun cours réservé</p>
+              </div>
+            {% endif %}
+            <a href="{% url 'réservation'%}" class="btn btn-primary full-width">
+              Explorer les cours
+            </a>
+          </div>
+        </div>
+
+        <!-- Objectifs -->
+        <div class="card card-small">
+          <div class="card-header">
+            <h3 class="card-title">Vos Objectifs</h3>
+            <div class="card-icon bg-accent">
+              <i class="fas fa-bullseye"></i>
+            </div>
+          </div>
+          <div class="card-content">
+            {% if performances %}
+              <ul class="session-list">
+                {% for obj in performances|slice:":2" %}
+                  <li class="session-item">
+                    <div>
+                      <div class="session-type">{{ obj.objectif.titre }}</div>
+                      <div class="session-date">Créé le {{ obj.date_creation|date:"d F Y" }}</div>
+                      {% if obj.est_atteint %}
+                        <span class="session-badge badge-success">Atteint</span>
+                      {% else %}
+                        <span class="session-badge badge-warning">En cours</span>
+                        <form action="{% url 'marquer_comme_atteint' obj.id %}" method="post" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="icon-button">
+                          <i class="fas fa-check"></i>
+                        </button>
+                      </form>
+                      {% endif %}
+                    </div>   
+                  </li>
+                {% endfor %}
+              </ul>
+              {% if performances|length > 2 %}
+                <a href="{% url 'mes_objectifs' %}" class="btn-link view-all">
+                  Voir tous ({{ performances|length }}) <i class="fas fa-arrow-right"></i>
+                </a>
+              {% endif %}
+            {% else %}
+              <div class="empty-state">
+                <i class="far fa-bullseye"></i>
+                <p>Aucun objectif défini</p>
+              </div>
+            {% endif %}
+            <!-- <a href="{% url 'ajouter_objectif' %}" class="btn btn-primary full-width">
+              Ajouter un objectif
+            </a> -->
+          </div>
+        </div>
+
+       
+       
       </div>
-      
-      <!-- Dernières Activités Card -->
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">Dernières Activités</h3>
-          <div class="card-icon" style="background-color: var(--accent);">
-            <i class="fas fa-history"></i>
-          </div>
+    </main>
+  </div>
+
+  <!-- Notification Modal -->
+  <div class="modal fade" id="notificationModal" tabindex="-1" aria-labelledby="notifModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="notifModalLabel">Détail de la notification</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        
-        <div class="card-content">
-          <ul class="session-list">
-            <li class="session-item">
-              <div>
-                <div class="session-date">Aujourd'hui, 10:30</div>
-                <div class="session-type">Séance de cardio terminée</div>
-              </div>
-              <i class="fas fa-check-circle" style="color: var(--success);"></i>
-            </li>
-            <li class="session-item">
-              <div>
-                <div class="session-date">Hier, 18:00</div>
-                <div class="session-type">Réservation de cours confirmée</div>
-              </div>
-              <i class="fas fa-calendar-check" style="color: var(--primary);"></i>
-            </li>
-            <li class="session-item">
-              <div>
-                <div class="session-date">Lundi, 08:45</div>
-                <div class="session-type">Nouvelle mesure enregistrée</div>
-              </div>
-              <i class="fas fa-weight" style="color: var(--warning);"></i>
-            </li>
-          </ul>
-          
-          <a href="#" class="btn-link" style="display: block; text-align: right; margin-top: 0.5rem;">
-            Voir l'historique complet <i class="fas fa-arrow-right"></i>
-          </a>
+        <div class="modal-body" id="notifModalBody">
+          <!-- Contenu de la notification -->
         </div>
       </div>
     </div>
-  </main>
+  </div>
 
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    // Animation pour les cartes au chargement
     document.addEventListener('DOMContentLoaded', function() {
+      // Animation des cartes au chargement
       const cards = document.querySelectorAll('.card');
       cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        
         setTimeout(() => {
           card.style.opacity = '1';
           card.style.transform = 'translateY(0)';
         }, index * 100);
       });
+
+      // Gestion du clic en dehors des notifications
+      document.addEventListener('click', function(event) {
+        const notifIcon = document.querySelector('.notification-icon');
+        const notifBox = document.getElementById('notificationsBox');
+        
+        if (notifBox && !notifBox.contains(event.target) && !notifIcon.contains(event.target)) {
+          notifBox.style.display = 'none';
+        }
+      });
     });
 
-    // Préparation pour l'animation
-    const cards = document.querySelectorAll('.card');
-    cards.forEach(card => {
-      card.style.opacity = '0';
-      card.style.transform = 'translateY(20px)';
-      card.style.transition = 'all 0.3s ease';
-    });
+    function toggleNotifications() {
+      const box = document.getElementById('notificationsBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function showNotificationDetail(id, message) {
+      const modalBody = document.getElementById('notifModalBody');
+      modalBody.textContent = message;
+      
+      const modal = new bootstrap.Modal(document.getElementById('notificationModal'));
+      modal.show();
+      
+      // Marquer comme lu et mettre à jour le compteur
+      markNotificationAsRead(id);
+    }
+
+    function markNotificationAsRead(notificationId) {
+      fetch(`/notifications/${notificationId}/`, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': getCookie('csrftoken'),
+          'Content-Type': 'application/json'
+        }
+      }).then(response => {
+        if (response.ok) {
+          // Mettre à jour le badge de notification
+          updateNotificationBadge();
+          // Supprimer la notification de la liste visuelle
+          const notificationElement = document.querySelector(`.notification-item[data-id="${notificationId}"]`);
+          if (notificationElement) {
+            notificationElement.remove();
+          }
+        }
+      }).catch(error => {
+        console.error('Error:', error);
+      });
+    }
+
+    function updateNotificationBadge() {
+      fetch('/notifications/unread-count/')
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Network response was not ok');
+          }
+          return response.json();
+        })
+        .then(data => {
+          const badge = document.querySelector('.notification-badge');
+          if (data.count > 0) {
+            if (!badge) {
+              const newBadge = document.createElement('span');
+              newBadge.className = 'notification-badge';
+              document.querySelector('.notification-icon').appendChild(newBadge);
+              badge = document.querySelector('.notification-badge');
+            }
+            badge.textContent = data.count;
+          } else if (badge) {
+            badge.remove();
+          }
+        })
+        .catch(error => {
+          console.error('Error updating notification badge:', error);
+        });
+    }
+
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    function showToast(title, message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast-notification';
+      toast.innerHTML = `
+        <div class="toast-header">
+          <strong>${title}</strong>
+          <button type="button" class="toast-close">&times;</button>
+        </div>
+        <div class="toast-body">${message}</div>
+      `;
+      
+      document.body.appendChild(toast);
+      
+      // Animation d'apparition
+      setTimeout(() => {
+        toast.style.opacity = '1';
+        toast.style.transform = 'translateY(0)';
+      }, 100);
+      
+      // Fermeture automatique
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-20px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 5000);
+      
+      // Fermeture manuelle
+      toast.querySelector('.toast-close').addEventListener('click', () => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-20px)';
+        setTimeout(() => toast.remove(), 300);
+      });
+    }
   </script>
 </body>
 </html>
